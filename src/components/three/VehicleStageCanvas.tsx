@@ -118,45 +118,46 @@ function resolvePovEyePosition(
   preset: CameraPreset,
   anchors: VehicleSeatAnchors | null
 ): { eyePos: THREE.Vector3; defaultYaw: number; defaultPitch: number; fov: number } {
-  const r1 = anchors?.row1 ?? { z: -0.25, seatTopY: 0.62, outerX: 0.36 };
-  const r2 = anchors?.row2 ?? { z: 0.56, seatTopY: 0.61, outerX: 0.44 };
-  const r3 = anchors?.row3 ?? { z: 1.38, seatTopY: 0.59, outerX: 0.35 };
-  // Align seated front eyes cleanly with the steering wheel center & passenger seat axis
-  const frontEyeX = Math.min(r1.outerX, 0.355);
+  const r1 = anchors?.row1 ?? { z: -0.10, seatTopY: 0.65, outerX: 0.36 };
+  const r2 = anchors?.row2 ?? { z: 0.56, seatTopY: 0.63, outerX: 0.44 };
+  const r3 = anchors?.row3 ?? { z: 1.38, seatTopY: 0.61, outerX: 0.35 };
+  // Align seated front eyes cleanly with the steering wheel axis & real headrest position
+  const frontEyeX = Math.min(r1.outerX, 0.36);
+  const frontEyeY = r1.seatTopY + 0.64;
 
   switch (preset) {
     case "pov-driver":
       return {
-        // Indonesian RHD driver (+X right side): eye level looking right over the steering wheel & dual 12.3" cluster
-        eyePos: new THREE.Vector3(frontEyeX, r1.seatTopY + 0.63, r1.z + 0.04),
-        defaultYaw: 0.04,
-        defaultPitch: -0.09,
+        // Indonesian RHD driver (+X right side): eye level looking straight over steering wheel & dual 12.3" display
+        eyePos: new THREE.Vector3(frontEyeX, frontEyeY, r1.z + 0.14),
+        defaultYaw: 0.06,
+        defaultPitch: -0.10,
         fov: 58,
       };
     case "pov-front-passenger":
       return {
-        // Front left passenger (-X left side): eye level facing forward, slight glance across dashboard & center screen
-        eyePos: new THREE.Vector3(-frontEyeX, r1.seatTopY + 0.60, r1.z + 0.04),
-        defaultYaw: -0.05,
-        defaultPitch: -0.07,
+        // Front left passenger (-X left side): eye level facing forward & slightly across panoramic display
+        eyePos: new THREE.Vector3(-frontEyeX, frontEyeY - 0.03, r1.z + 0.14),
+        defaultYaw: -0.08,
+        defaultPitch: -0.09,
         fov: 58,
       };
     case "pov-row2":
       return {
-        // Row 2 seated passenger checking cabin sightline, knee room, and overhead rear AC / panoramic roof
-        eyePos: new THREE.Vector3(0, r2.seatTopY + 0.60, r2.z + 0.05),
+        // Row 2 seated passenger checking full panoramic cockpit, door ambient lighting, and roof rear AC / sunroof
+        eyePos: new THREE.Vector3(0, r2.seatTopY + 0.63, r2.z - 0.08),
         defaultYaw: 0,
-        defaultPitch: -0.06,
-        fov: 60,
+        defaultPitch: -0.10,
+        fov: 62,
       };
     case "pov-row3":
     default:
       return {
         // Row 3 seated passenger checking full 3-row visibility and forward legroom
-        eyePos: new THREE.Vector3(-r3.outerX * 0.52, r3.seatTopY + 0.57, r3.z + 0.04),
+        eyePos: new THREE.Vector3(-r3.outerX * 0.52, r3.seatTopY + 0.59, r3.z - 0.04),
         defaultYaw: -0.04,
-        defaultPitch: -0.05,
-        fov: 60,
+        defaultPitch: -0.07,
+        fov: 62,
       };
   }
 }
@@ -598,11 +599,13 @@ export function VehicleStageCanvas({
             inPov ? 0.8 : effectiveUltraFx && isShowroom ? 0.45 : 0.6,
           ]}
         />
-        {/* Soft cabin dome & dashboard fill lights when sitting inside Driver/Passenger POV */}
+        {/* Studio daylight windshield bounce & soft cabin fill when sitting inside Driver/Passenger POV */}
         {inPov && (
           <>
-            <pointLight position={[0, 1.44, -0.15]} intensity={1.05} distance={4.5} color="#FFFBF4" />
-            <pointLight position={[0, 1.25, 0.7]} intensity={0.55} distance={4.0} color="#E8F4FA" />
+            <pointLight position={[0, 1.42, -0.35]} intensity={1.35} distance={4.5} color="#F4F8FC" />
+            <pointLight position={[0.48, 1.18, -0.45]} intensity={0.65} distance={3.0} color="#FFFBF4" />
+            <pointLight position={[-0.48, 1.18, -0.45]} intensity={0.65} distance={3.0} color="#E8F4FA" />
+            <pointLight position={[0, 1.32, 0.72]} intensity={0.65} distance={4.2} color="#F2F6FA" />
           </>
         )}
 

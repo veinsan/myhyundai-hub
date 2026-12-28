@@ -14,6 +14,7 @@ import {
   type SeatRowAnchor,
   type VehicleSeatAnchors,
 } from "./FamilyOccupants3D";
+import { createInteriorTextureBundle, type InteriorModelKey } from "./InteriorTextures";
 
 interface HyundaiVehicle3DProps {
   vehicle: VehicleSpec;
@@ -248,9 +249,18 @@ function GroundShadow({ length, width }: { length: number; width: number }) {
   );
 }
 
-/** Model-specific Blender cockpit interior (dash, screens, wheel, console, door cards, pillars, roof trim). */
-function DetailedInterior3D({ url, isCutaway }: { url: string; isCutaway: boolean }) {
+/** Model-specific Blender cockpit interior with runtime Retina UI & PBR leather CanvasTextures (0 GLB images, CSP-safe). */
+function DetailedInterior3D({
+  url,
+  modelId,
+  isCutaway,
+}: {
+  url: string;
+  modelId: InteriorModelKey;
+  isCutaway: boolean;
+}) {
   const { scene: source } = useGLTF(url, false, false);
+  const textures = useMemo(() => createInteriorTextureBundle(modelId), [modelId]);
 
   const { scene, materials } = useMemo(() => {
     const cloned = source.clone(true);
@@ -261,16 +271,72 @@ function DetailedInterior3D({ url, isCutaway }: { url: string; isCutaway: boolea
       let mat = cache.get(orig.name);
       if (!mat) {
         mat = orig.clone();
-        cache.set(orig.name, mat);
+        const name = orig.name;
+
+        if (name === "ui_dual_screen") {
+          mat.color.set("#FFFFFF");
+          mat.map = textures.dualScreen;
+          mat.emissive.set("#FFFFFF");
+          mat.emissiveMap = textures.dualScreen;
+          mat.emissiveIntensity = modelId === "ioniq5" ? 0.78 : 0.98;
+          mat.roughness = 0.14;
+          mat.metalness = 0.04;
+        } else if (name === "ui_climate_panel") {
+          mat.color.set("#FFFFFF");
+          mat.map = textures.climatePanel;
+          mat.emissive.set("#FFFFFF");
+          mat.emissiveMap = textures.climatePanel;
+          mat.emissiveIntensity = 0.62;
+          mat.roughness = 0.16;
+          mat.metalness = 0.08;
+        } else if (name === "ui_sw_left") {
+          mat.color.set("#FFFFFF");
+          mat.map = textures.swLeft;
+          mat.emissive.set("#FFFFFF");
+          mat.emissiveMap = textures.swLeft;
+          mat.emissiveIntensity = 0.32;
+          mat.roughness = 0.22;
+        } else if (name === "ui_sw_right") {
+          mat.color.set("#FFFFFF");
+          mat.map = textures.swRight;
+          mat.emissive.set("#FFFFFF");
+          mat.emissiveMap = textures.swRight;
+          mat.emissiveIntensity = 0.32;
+          mat.roughness = 0.22;
+        } else if (name === "mat_leather_charcoal" || name === "mat_leather_dark_mid" || name === "mat_leather_cloud") {
+          mat.bumpMap = textures.leatherBump;
+          mat.bumpScale = 0.0024;
+        } else if (name === "mat_leather_wheel") {
+          mat.bumpMap = textures.perforatedBump;
+          mat.bumpScale = 0.0026;
+        } else if (name === "mat_pixel_trim") {
+          mat.color.set("#FFFFFF");
+          mat.map = textures.pixelTrim;
+          mat.roughness = 0.42;
+          mat.metalness = 0.35;
+        } else if (name === "mat_pedal_metal") {
+          mat.color.set("#FFFFFF");
+          mat.map = textures.pedalStripe;
+          mat.roughness = 0.26;
+          mat.metalness = 0.85;
+        }
+
+        mat.needsUpdate = true;
+        cache.set(name, mat);
       }
       obj.material = mat;
       obj.castShadow = true;
       obj.receiveShadow = true;
     });
     return { scene: cloned, materials: [...cache.values()] };
-  }, [source]);
+  }, [source, textures, modelId]);
 
-  useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
+  useEffect(() => {
+    return () => {
+      materials.forEach((m) => m.dispose());
+      textures.dispose();
+    };
+  }, [materials, textures]);
 
   useEffect(() => {
     const overhead = scene.getObjectByName("overhead_cutaway_hide");
@@ -304,6 +370,12 @@ export function HyundaiVehicle3D({
   const { scene: source } = useGLTF(profile.modelUrl, false, false);
   const rig = useMemo(() => createRig(source, vehicle, profile), [source, vehicle, profile]);
   const isCutaway = viewMode === "cutaway";
+  const interiorModelKey: InteriorModelKey =
+    vehicle.id === "ioniq5"
+      ? "ioniq5"
+      : vehicle.id === "stargazer-cartenz"
+        ? "stargazer-cartenz"
+        : "neira-ev";
 
   useEffect(() => {
     onAnchorsReady?.(rig.seatAnchors);
@@ -371,7 +443,11 @@ export function HyundaiVehicle3D({
 
       {/* Vector-accurate model-specific Blender cockpit interior */}
       {profile.interiorModelUrl && (
-        <DetailedInterior3D url={profile.interiorModelUrl} isCutaway={isCutaway} />
+        <DetailedInterior3D
+          url={profile.interiorModelUrl}
+          modelId={interiorModelKey}
+          isCutaway={isCutaway}
+        />
       )}
 
       <GroundShadow length={L} width={vehicle.dimensionsMm.width / 1000} />
