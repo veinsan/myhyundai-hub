@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "verify:calc": "node --experimental-strip-types scripts/verify-calculators.ts"
+    "verify:calc": "node --experimental-strip-types scripts/verify-calculators.ts",
+    "verify:models": "node --experimental-strip-types scripts/verify-models.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

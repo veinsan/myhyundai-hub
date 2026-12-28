@@ -349,7 +349,7 @@ export function HomeShowcaseClient() {
                 Interactive 3D Vehicle &amp; Cabin Studio
               </h2>
               <p className="mt-2 max-w-[64ch] text-sm leading-relaxed text-[#444444]">
-                Inspect millimeter-accurate 3D silhouettes of Hyundai NEIRA, IONIQ 5, and STARGAZER Cartenz. Switch between metallic showroom exterior and X-Ray cabin cutaway to inspect seat folding and family luggage space.
+                Inspect to-scale 3D models of Hyundai NEIRA, IONIQ 5, and STARGAZER Cartenz. Switch between metallic showroom exterior and X-Ray cabin cutaway to inspect seat folding and family luggage space.
               </p>
             </div>
 
@@ -409,7 +409,7 @@ export function HomeShowcaseClient() {
                 tailgateOpen={studioViewMode === "cutaway"}
                 cameraPreset="cutaway-34"
                 envPreset="showroom"
-                ultraFx={true}
+                ultraFx="auto"
                 turntable={studioViewMode === "exterior"}
                 heightClassName="h-[380px] sm:h-[460px]"
               />

@@ -16,10 +16,13 @@ import {
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
-import { computeCargoPlacement } from "@/components/three/HyundaiVehicle3D";
+import { useEffect, useMemo, useState } from "react";
+import { computeCargoPlacement } from "@/components/three/cargoPlacement";
 import type { EnvironmentPresetId } from "@/components/three/IrlPostEffects";
-import type { CameraPreset } from "@/components/three/VehicleStageCanvas";
+import {
+  detectLowPowerGpu,
+  type CameraPreset,
+} from "@/components/three/VehicleStageCanvas";
 import { DisclaimerBar } from "@/components/ui/DisclaimerBar";
 import {
   FAMILY_OCCUPANTS,
@@ -41,10 +44,12 @@ const VehicleStageCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[460px] w-full flex-col items-center justify-center border border-[#D8D8D8] bg-[#1B1E24] px-6 text-center text-white sm:h-[540px]">
-        <p className="text-sm font-semibold">Initializing IRL 3D Showroom &amp; Family Simulator</p>
-        <p className="mt-1 text-xs text-[#CCCCCC]">
-          Compiling PBR reflections, N8AO ambient occlusion, volumetric lighting, and articulated cabin
+      <div className="flex h-[460px] w-full flex-col items-center justify-center border border-[#D8D8D8] bg-[#F6F3F2] px-6 text-center sm:h-[540px]">
+        <p className="text-sm font-semibold text-[#002C5F]">
+          Initializing 3D Showroom &amp; Family Simulator
+        </p>
+        <p className="mt-1 text-xs text-[#595959]">
+          Loading Blender GLB model, cabin seats, and adaptive rendering pipeline
         </p>
       </div>
     ),
@@ -76,8 +81,16 @@ export function CabinSimulatorClient() {
   const [tailgateOpen, setTailgateOpen] = useState<boolean>(true);
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>("cutaway-34");
   const [envPreset, setEnvPreset] = useState<EnvironmentPresetId>("showroom");
-  const [ultraFx, setUltraFx] = useState<boolean>(true);
+  // Auto-disables heavy post-processing on phones and integrated GPUs like Intel UHD
+  const [ultraFx, setUltraFx] = useState<boolean>(false);
+  const [autoReducedGpu, setAutoReducedGpu] = useState<boolean>(false);
   const [interlockNotice, setInterlockNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const lowPower = detectLowPowerGpu();
+    setAutoReducedGpu(lowPower);
+    setUltraFx(!lowPower);
+  }, []);
 
   const vehicle: VehicleSpec =
     SIMULATOR_VEHICLES.find((v) => v.id === vehicleId) ?? SIMULATOR_VEHICLES[0];
@@ -140,7 +153,6 @@ export function CabinSimulatorClient() {
       return;
     }
 
-    // Cannot place Row 3 passenger in a 2-row vehicle (IONIQ 5)
     if (occ.row === 3 && profile.rows < 3) {
       setInterlockNotice(
         `${vehicle.name} has 2 seat rows (5 seats max). Switch to Hyundai NEIRA or STARGAZER Cartenz to seat ${occ.label} in Row 3.`
@@ -148,7 +160,6 @@ export function CabinSimulatorClient() {
       return;
     }
 
-    // Auto-unfold required seat row when adding a family member!
     if (occ.row === 3 && effectiveSeatConfig !== "all-up") {
       setSeatConfig("all-up");
       setInterlockNotice(`Row 3 automatically unfolded upright to seat ${occ.label}.`);
@@ -253,7 +264,7 @@ export function CabinSimulatorClient() {
             3D Cabin, Family &amp; Cargo Simulator
           </h1>
           <p className="mt-2 max-w-[68ch] text-base leading-relaxed text-[#444444]">
-            Seat your actual family (husband, wife, kids, toddler ISOFIX car seat, and Row 3 grandparents), fold seats, and load millimeter-scaled luggage inside a physically lit IRL showroom studio.
+            Seat your actual family (husband, wife, kids, toddler ISOFIX car seat, and Row 3 grandparents), fold seats, and load millimeter-scaled luggage inside Blender-built Hyundai 3D models.
           </p>
         </div>
 
@@ -549,7 +560,7 @@ export function CabinSimulatorClient() {
 
         {/* Right Live IRL 3D Stage & Telemetry Column */}
         <div className="space-y-5 lg:col-span-7">
-          {/* Camera, HDRI Sky & IRL Ultra FX Toolbar */}
+          {/* Camera, HDRI Sky & Adaptive IRL FX Toolbar */}
           <div className="space-y-2.5 border border-[#D8D8D8] bg-[#FFFFFF] p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap gap-1" role="group" aria-label="Camera angle presets">
@@ -604,7 +615,7 @@ export function CabinSimulatorClient() {
               </div>
             </div>
 
-            {/* HDRI Sky / Lighting Environment + IRL FX Bar */}
+            {/* HDRI Sky / Lighting Environment + Adaptive IRL FX Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D8D8D8] pt-2.5">
               <div className="flex flex-wrap items-center gap-1" role="group" aria-label="HDRI Lighting Environment">
                 <Sun className="mr-1 h-3.5 w-3.5 text-[#595959]" aria-hidden="true" />
@@ -634,6 +645,11 @@ export function CabinSimulatorClient() {
                 type="button"
                 onClick={() => setUltraFx((prev) => !prev)}
                 aria-pressed={ultraFx}
+                title={
+                  autoReducedGpu
+                    ? "Auto-balanced for mobile or integrated GPU; toggle to test heavy FX"
+                    : "Toggle N8AO, planar reflections, volumetric light, and motion blur"
+                }
                 className={`inline-flex min-h-[34px] items-center gap-1.5 border px-3 text-xs font-semibold transition-colors ${
                   ultraFx
                     ? "border-[#002C5F] bg-[#E6F7FB] text-[#002C5F]"
@@ -641,12 +657,12 @@ export function CabinSimulatorClient() {
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                IRL Ultra FX: {ultraFx ? "ON" : "Balanced"}
+                IRL Ultra FX: {ultraFx ? "ON" : autoReducedGpu ? "Auto-Off (GPU)" : "OFF"}
               </button>
             </div>
           </div>
 
-          {/* 3D WebGL IRL Viewport */}
+          {/* 3D WebGL Viewport */}
           <VehicleStageCanvas
             vehicle={vehicle}
             seatConfig={effectiveSeatConfig}
@@ -801,7 +817,7 @@ export function CabinSimulatorClient() {
       <div className="mt-10">
         <DisclaimerBar
           title="3D Family Cabin & IRL Rendering Disclaimer"
-          body="Vehicle exterior dimensions match official Hyundai Indonesia specifications (NEIRA 4,830 x 1,900 x 1,760 mm; IONIQ 5 4,635 x 1,890 x 1,605 mm; STARGAZER Cartenz 4,460 x 1,780 x 1,695 mm). Occupant ergonomics, ISOFIX seat geometry, and cargo bay packing footprints are illustrative engineering approximations; verify physical seating comfort and child-seat anchor fit at an authorized HMID dealer."
+          body="Vehicle exterior envelopes and wheelbases match official Hyundai Indonesia specifications (NEIRA 4,830 x 1,900 x 1,760 mm; IONIQ 5 4,635 x 1,890 x 1,605 mm; STARGAZER Cartenz 4,460 x 1,780 x 1,695 mm). Occupant ergonomics, ISOFIX seat geometry, and cargo bay packing footprints are illustrative engineering approximations; verify physical seating comfort and child-seat anchor fit at an authorized HMID dealer."
         />
       </div>
     </div>

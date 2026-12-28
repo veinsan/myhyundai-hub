@@ -22,6 +22,7 @@ A screenshot and live Vercel demo URL are not yet available. They will be added 
 ## Tech Stack and Rationale
 
 - **Next.js (App Router), React, TypeScript, and Tailwind CSS:** Chosen for the MVP to deliver all four interactive simulator modules, clean typography and design tokens modeled on Hyundai Indonesia (`hyundai.com/id/id`), and zero-latency client-side calculations in a single codebase.
+- **Three.js, React Three Fiber, and Blender:** The three simulator vehicles are original Blender models built to published dimensions and served as GLB files from `public/models/`.
 - **Vercel:** Chosen for straightforward deployment of preview and production URLs suitable for QR codes in the competition paper and live demonstrations.
 - **Supabase (Optional Phase 2, awaiting owner confirmation):** Reserved for persisting optional demo warranty tickets or quote submissions without building a custom database.
 - **FastAPI (Deferred Post-MVP):** Omitted from Phase 1 because all MVP TCO, tax, and trade-in formulas are deterministic and run directly in TypeScript without extra server latency or hosting complexity.
@@ -41,5 +42,16 @@ Open `http://localhost:3000` to explore the selective Hyundai Indonesia landing 
 To verify production readiness before deploying to Vercel:
 
 ```bash
-npm run typecheck && npm run verify:calc && npm run build
+npm run typecheck && npm run verify:calc && npm run verify:models && npm run build
 ```
+
+### Rebuilding the 3D vehicles
+
+This is only needed after changing a file in `blender/`. It requires Blender 5.3 and takes about one minute per car:
+
+```bash
+blender --background --python blender/build_vehicles.py -- all --export
+npm run verify:models
+```
+
+The command overwrites `blender/<vehicle>.blend` and `public/models/<vehicle>.glb`. To keep a manual edit made in Blender, change the Python source instead or save the `.blend` under another name. Add `--render <folder>` for preview images.
