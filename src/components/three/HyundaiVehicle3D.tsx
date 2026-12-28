@@ -268,47 +268,76 @@ function DetailedInterior3D({
     cloned.traverse((obj) => {
       if (!(obj instanceof THREE.Mesh)) return;
       const orig = obj.material as THREE.MeshStandardMaterial;
-      let mat = cache.get(orig.name);
+      const hasVertexAo = obj.geometry.hasAttribute("color");
+      const cacheKey = `${orig.name}:${hasVertexAo ? "ao" : "noao"}`;
+      let mat = cache.get(cacheKey);
       if (!mat) {
         mat = orig.clone();
         const name = orig.name;
+
+        // Enable real raytraced Blender Cycles baked Vertex Ambient Occlusion (`COLOR_0`)!
+        if (hasVertexAo) {
+          mat.vertexColors = true;
+        }
 
         if (name === "ui_dual_screen") {
           mat.color.set("#FFFFFF");
           mat.map = textures.dualScreen;
           mat.emissive.set("#FFFFFF");
           mat.emissiveMap = textures.dualScreen;
-          mat.emissiveIntensity = modelId === "ioniq5" ? 0.78 : 0.98;
-          mat.roughness = 0.14;
+          mat.emissiveIntensity = modelId === "ioniq5" ? 0.82 : 0.98;
+          mat.roughness = 0.12;
           mat.metalness = 0.04;
         } else if (name === "ui_climate_panel") {
           mat.color.set("#FFFFFF");
           mat.map = textures.climatePanel;
           mat.emissive.set("#FFFFFF");
           mat.emissiveMap = textures.climatePanel;
-          mat.emissiveIntensity = 0.62;
-          mat.roughness = 0.16;
+          mat.emissiveIntensity = 0.65;
+          mat.roughness = 0.15;
           mat.metalness = 0.08;
         } else if (name === "ui_sw_left") {
           mat.color.set("#FFFFFF");
           mat.map = textures.swLeft;
           mat.emissive.set("#FFFFFF");
           mat.emissiveMap = textures.swLeft;
-          mat.emissiveIntensity = 0.32;
+          mat.emissiveIntensity = 0.34;
           mat.roughness = 0.22;
         } else if (name === "ui_sw_right") {
           mat.color.set("#FFFFFF");
           mat.map = textures.swRight;
           mat.emissive.set("#FFFFFF");
           mat.emissiveMap = textures.swRight;
-          mat.emissiveIntensity = 0.32;
+          mat.emissiveIntensity = 0.34;
           mat.roughness = 0.22;
+        } else if (name === "ui_qi_usb_panel") {
+          mat.color.set("#FFFFFF");
+          mat.map = textures.qiUsbPanel;
+          mat.emissive.set("#FFFFFF");
+          mat.emissiveMap = textures.qiUsbPanel;
+          mat.emissiveIntensity = 0.45;
+          mat.roughness = 0.32;
+        } else if (name === "ui_v2l_outlet") {
+          mat.color.set("#FFFFFF");
+          mat.map = textures.v2lOutlet;
+          mat.emissive.set("#FFFFFF");
+          mat.emissiveMap = textures.v2lOutlet;
+          mat.emissiveIntensity = 0.22;
+          mat.roughness = 0.38;
+        } else if (name === "ui_vision_roof") {
+          mat.color.set("#FFFFFF");
+          mat.map = textures.visionRoofSky;
+          mat.emissive.set("#FFFFFF");
+          mat.emissiveMap = textures.visionRoofSky;
+          mat.emissiveIntensity = 0.92;
+          mat.roughness = 0.05;
+          mat.metalness = 0.06;
         } else if (name === "mat_leather_charcoal" || name === "mat_leather_dark_mid" || name === "mat_leather_cloud") {
           mat.bumpMap = textures.leatherBump;
-          mat.bumpScale = 0.0024;
+          mat.bumpScale = 0.0026;
         } else if (name === "mat_leather_wheel") {
           mat.bumpMap = textures.perforatedBump;
-          mat.bumpScale = 0.0026;
+          mat.bumpScale = 0.0028;
         } else if (name === "mat_pixel_trim") {
           mat.color.set("#FFFFFF");
           mat.map = textures.pixelTrim;
@@ -322,7 +351,7 @@ function DetailedInterior3D({
         }
 
         mat.needsUpdate = true;
-        cache.set(name, mat);
+        cache.set(cacheKey, mat);
       }
       obj.material = mat;
       obj.castShadow = true;

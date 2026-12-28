@@ -9,6 +9,9 @@ export interface InteriorTextureBundle {
   climatePanel: THREE.CanvasTexture;
   swLeft: THREE.CanvasTexture;
   swRight: THREE.CanvasTexture;
+  qiUsbPanel: THREE.CanvasTexture;
+  v2lOutlet: THREE.CanvasTexture;
+  visionRoofSky: THREE.CanvasTexture;
   leatherBump: THREE.CanvasTexture;
   perforatedBump: THREE.CanvasTexture;
   pixelTrim: THREE.CanvasTexture;
@@ -566,11 +569,158 @@ function buildPedalStripeCanvas(): HTMLCanvasElement {
   return canvas;
 }
 
+/** Photo 4: Universal Island twin circular USB-A charging ports + amber Qi wireless indicator LED. */
+function buildQiUsbPanelCanvas(): HTMLCanvasElement {
+  const [canvas, ctx] = makeCanvas(512, 128);
+  ctx.fillStyle = "#14161A";
+  ctx.fillRect(0, 0, 512, 128);
+
+  // Twin circular recessed USB-A ports (left & right)
+  for (const cx of [104, 408]) {
+    ctx.strokeStyle = "#2F3540";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, 64, 44, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#0E1014";
+    ctx.fill();
+    // Metallic USB-A slot
+    ctx.fillStyle = "#B8C0CC";
+    ctx.fillRect(cx - 22, 46, 44, 18);
+    ctx.fillStyle = "#1E2430";
+    ctx.fillRect(cx - 17, 50, 34, 10);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.fillRect(cx - 14, 52, 28, 4);
+    // Charging icon below port
+    ctx.strokeStyle = "#CBD5E1";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(cx - 10, 74, 20, 14);
+    ctx.fillStyle = "#E2E8F0";
+    ctx.font = "700 12px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("⚡", cx, 85);
+  }
+
+  // Center recessed Qi indicator badge with warm glowing amber charging LED
+  ctx.fillStyle = "#0B0D11";
+  ctx.strokeStyle = "#2E343E";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(198, 36, 116, 56, 10);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#E5E7EB";
+  ctx.font = "600 28px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("qi", 238, 74);
+  // Glowing amber charging LED dot
+  ctx.fillStyle = "#F59E0B";
+  ctx.shadowColor = "#F59E0B";
+  ctx.shadowBlur = 12;
+  ctx.fillRect(274, 57, 14, 14);
+  ctx.shadowBlur = 0;
+  return canvas;
+}
+
+/** Photo 2: Row 2 under-seat Indoor 220V V2L Power Outlet (hinged V2L flap + Schuko 220V socket). */
+function buildV2lOutletCanvas(): HTMLCanvasElement {
+  const [canvas, ctx] = makeCanvas(512, 256);
+  ctx.fillStyle = "#16181D";
+  ctx.fillRect(0, 0, 512, 256);
+  ctx.strokeStyle = "#2C313B";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(10, 10, 492, 236);
+
+  // Left protective V2L icon flap
+  ctx.fillStyle = "#1D2128";
+  ctx.beginPath();
+  ctx.roundRect(34, 38, 194, 180, 12);
+  ctx.fill();
+  ctx.strokeStyle = "#3A414E";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = "#E2E8F0";
+  ctx.font = "700 32px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("V2L", 131, 116);
+  ctx.fillStyle = "#94A3B8";
+  ctx.font = "600 20px 'Plus Jakarta Sans', system-ui, sans-serif";
+  ctx.fillText("220V · 16A", 131, 156);
+  ctx.fillStyle = "#38BDF8";
+  ctx.fillRect(88, 178, 86, 6);
+
+  // Right recessed circular Schuko 220V twin-pin power outlet
+  ctx.fillStyle = "#0B0D10";
+  ctx.beginPath();
+  ctx.arc(368, 128, 82, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#3C4452";
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  // Grounding clips (top & bottom)
+  ctx.fillStyle = "#C5CCD6";
+  ctx.fillRect(360, 52, 16, 18);
+  ctx.fillRect(360, 186, 16, 18);
+  // Twin circular 220V pin sockets
+  ctx.fillStyle = "#020304";
+  ctx.beginPath();
+  ctx.arc(334, 128, 14, 0, Math.PI * 2);
+  ctx.arc(402, 128, 14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#64748B";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  return canvas;
+}
+
+/** Photo 3 & 7: Single-pane Panoramic Vision Roof tinted sky glass with soft sunlit clouds. */
+function buildVisionRoofSkyCanvas(): HTMLCanvasElement {
+  const [canvas, ctx] = makeCanvas(1024, 1024);
+  // Tinted panoramic glass cerulean daylight-to-horizon sky gradient (matches Photo 3 & 7!)
+  const grad = ctx.createLinearGradient(0, 0, 1024, 1024);
+  grad.addColorStop(0, "#4B7AA8");
+  grad.addColorStop(0.45, "#6E9CC4");
+  grad.addColorStop(0.8, "#94B7D1");
+  grad.addColorStop(1, "#B8C7D4");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 1024, 1024);
+
+  // Soft warm sunlit wispy cirrus clouds across the tinted Vision Roof glass
+  for (const [cx, cy, rx, ry, col] of [
+    [340, 320, 290, 68, "rgba(255, 232, 214, 0.34)"],
+    [680, 490, 330, 82, "rgba(255, 224, 206, 0.30)"],
+    [470, 690, 270, 62, "rgba(245, 248, 255, 0.28)"],
+    [760, 250, 220, 50, "rgba(255, 240, 230, 0.24)"],
+  ] as const) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.18);
+    const rg = ctx.createRadialGradient(0, 0, 10, 0, 0, rx);
+    rg.addColorStop(0, col);
+    rg.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = rg;
+    ctx.scale(1, ry / rx);
+    ctx.beginPath();
+    ctx.arc(0, 0, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // Subtle dark perimeter ceramic frit border around glass edge (real automotive Vision Roof detail!)
+  ctx.strokeStyle = "rgba(18, 22, 28, 0.72)";
+  ctx.lineWidth = 36;
+  ctx.strokeRect(18, 18, 988, 988);
+  return canvas;
+}
+
 export function createInteriorTextureBundle(modelId: InteriorModelKey): InteriorTextureBundle {
   const dualScreen = toColorTexture(buildDualScreenCanvas(modelId));
   const climatePanel = toColorTexture(buildClimatePanelCanvas(modelId));
   const swLeft = toColorTexture(buildSteeringPodCanvas("left"));
   const swRight = toColorTexture(buildSteeringPodCanvas("right"));
+  const qiUsbPanel = toColorTexture(buildQiUsbPanelCanvas());
+  const v2lOutlet = toColorTexture(buildV2lOutletCanvas());
+  const visionRoofSky = toColorTexture(buildVisionRoofSkyCanvas());
   const leatherBump = toDataTexture(buildLeatherGrainBump(), [6, 6]);
   const perforatedBump = toDataTexture(buildPerforatedLeatherBump(), [10, 10]);
   const pixelTrim = toColorTexture(buildPixelTrimCanvas(), [3, 1]);
@@ -581,6 +731,9 @@ export function createInteriorTextureBundle(modelId: InteriorModelKey): Interior
     climatePanel,
     swLeft,
     swRight,
+    qiUsbPanel,
+    v2lOutlet,
+    visionRoofSky,
     leatherBump,
     perforatedBump,
     pixelTrim,
@@ -590,6 +743,9 @@ export function createInteriorTextureBundle(modelId: InteriorModelKey): Interior
       climatePanel.dispose();
       swLeft.dispose();
       swRight.dispose();
+      qiUsbPanel.dispose();
+      v2lOutlet.dispose();
+      visionRoofSky.dispose();
       leatherBump.dispose();
       perforatedBump.dispose();
       pixelTrim.dispose();

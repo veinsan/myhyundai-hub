@@ -277,29 +277,31 @@ export function AtmosphericParticles({
 export function IrlPostProcessing({
   enableUltraFx,
   enableMotionBlur,
+  inPov = false,
 }: {
   enableUltraFx: boolean;
   enableMotionBlur: boolean;
+  inPov?: boolean;
 }) {
   if (!enableUltraFx) return null;
 
   return (
     <EffectComposer multisampling={4}>
       <N8AO
-        aoRadius={0.62}
-        distanceFalloff={1.2}
-        intensity={2.1}
-        color="#14161A"
-        halfRes
+        aoRadius={inPov ? 0.28 : 0.62}
+        distanceFalloff={inPov ? 0.85 : 1.2}
+        intensity={inPov ? 2.5 : 2.1}
+        color="#111317"
+        halfRes={!inPov}
       />
       <Bloom
         mipmapBlur
-        luminanceThreshold={1.1}
+        luminanceThreshold={inPov ? 1.05 : 1.1}
         luminanceSmoothing={0.22}
-        intensity={0.42}
+        intensity={inPov ? 0.34 : 0.42}
       />
       <CameraMotionBlurPass enabled={enableMotionBlur} />
-      <Vignette offset={0.34} darkness={0.28} />
+      <Vignette offset={0.34} darkness={inPov ? 0.22 : 0.28} />
       <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
     </EffectComposer>
   );

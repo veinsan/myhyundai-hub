@@ -162,9 +162,9 @@ function resolvePovEyePosition(
   }
 }
 
-const MAX_EYE_YAW_RAD = THREE.MathUtils.degToRad(74); // Strictly clamped left/right gaze inside cabin
-const MIN_EYE_PITCH_RAD = THREE.MathUtils.degToRad(-14); // Subtle downward glance to wheel/console
-const MAX_EYE_PITCH_RAD = THREE.MathUtils.degToRad(9); // Subtle upward glance to mirror/roof
+const MAX_EYE_YAW_RAD = THREE.MathUtils.degToRad(95); // Natural seated eye/head turn left & right inside cabin
+const MIN_EYE_PITCH_RAD = THREE.MathUtils.degToRad(-24); // Glance down at Universal Island Qi / V2L / pedals
+const MAX_EYE_PITCH_RAD = THREE.MathUtils.degToRad(42); // Glance up at single-pane panoramic Vision Roof & SOS console
 
 /**
  * Locked Eye-Only POV Camera Controller.
@@ -240,9 +240,9 @@ function EyeLookPovController({
         -MAX_EYE_YAW_RAD,
         MAX_EYE_YAW_RAD
       );
-      // Very subtle vertical glance (heavily damped so movement stays focused left-right like eyes)
+      // Smooth vertical glance (clamped inside cabin to inspect Vision Roof up or Qi/V2L console down)
       targetPitchRef.current = THREE.MathUtils.clamp(
-        targetPitchRef.current + dy * 0.0012,
+        targetPitchRef.current + dy * 0.0024,
         MIN_EYE_PITCH_RAD,
         MAX_EYE_PITCH_RAD
       );
@@ -599,13 +599,13 @@ export function VehicleStageCanvas({
             inPov ? 0.8 : effectiveUltraFx && isShowroom ? 0.45 : 0.6,
           ]}
         />
-        {/* Studio daylight windshield bounce & soft cabin fill when sitting inside Driver/Passenger POV */}
+        {/* Studio daylight Vision Roof skylight bounce + soft blue door ambient wash when inside POV */}
         {inPov && (
           <>
-            <pointLight position={[0, 1.42, -0.35]} intensity={1.35} distance={4.5} color="#F4F8FC" />
-            <pointLight position={[0.48, 1.18, -0.45]} intensity={0.65} distance={3.0} color="#FFFBF4" />
-            <pointLight position={[-0.48, 1.18, -0.45]} intensity={0.65} distance={3.0} color="#E8F4FA" />
-            <pointLight position={[0, 1.32, 0.72]} intensity={0.65} distance={4.2} color="#F2F6FA" />
+            <pointLight position={[0, 1.44, -0.35]} intensity={1.45} distance={4.5} color="#F2F7FC" />
+            <pointLight position={[0, 1.44, 0.45]} intensity={1.15} distance={4.5} color="#EAF3FA" />
+            <pointLight position={[0.58, 0.94, -0.25]} intensity={0.32} distance={1.1} color="#3B82F6" />
+            <pointLight position={[-0.58, 0.94, -0.25]} intensity={0.32} distance={1.1} color="#3B82F6" />
           </>
         )}
 
@@ -742,6 +742,7 @@ export function VehicleStageCanvas({
         <IrlPostProcessing
           enableUltraFx={effectiveUltraFx}
           enableMotionBlur={effectiveUltraFx && !reducedMotion && !inPov}
+          inPov={inPov}
         />
       </Canvas>
 
@@ -793,8 +794,18 @@ export function VehicleStageCanvas({
           </button>
           <button
             type="button"
+            onClick={() => {
+              setPovGlanceDegrees(0);
+              povTargetPitchRef.current = THREE.MathUtils.degToRad(34);
+            }}
+            className="min-h-[36px] whitespace-nowrap border-l border-[#D8D8D8] px-3 font-semibold text-[#002C5F] transition-colors hover:bg-[#F6F3F2]"
+          >
+            Vision Roof &uarr;
+          </button>
+          <button
+            type="button"
             onClick={() => setPovGlanceDegrees(-54)}
-            className="min-h-[36px] whitespace-nowrap px-3.5 font-semibold text-[#002C5F] transition-colors hover:bg-[#F6F3F2]"
+            className="min-h-[36px] whitespace-nowrap border-l border-[#D8D8D8] px-3.5 font-semibold text-[#002C5F] transition-colors hover:bg-[#F6F3F2]"
           >
             Look Right &rarr;
           </button>
