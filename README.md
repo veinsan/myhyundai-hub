@@ -17,7 +17,15 @@ Planned MVP capabilities (repository currently contains project documentation be
 
 ## Screenshot or Demo
 
-A screenshot and live Vercel demo URL are not yet available. They will be added after implementation tasks `M-08` and `M-09` in `TODO.md` are complete.
+Live production demo (Vercel): **https://myhyundai-hub.vercel.app**
+
+- Overview & Model Showcase: `/`
+- 3D Cabin, Family Occupants & Driver/Passenger POV Simulator: `/cabin`
+- 3D Powertrain & EV/Hybrid/ICE Energy-Flow Simulator: `/powertrain`
+- 5-Year Regional TCO, 66% Opsen Tax & HCFI Calculator: `/tco`
+- Authorized Dealers, Official Warranty & 5-Year Service Guide: `/dealers`
+- Trade-In Estimator & Bluelink Battery Health Passport: `/resale`
+- After-Sales Trust Hub (Warranty SLA, 24-Hour Parts, Order Tracker): `/service`
 
 ## Tech Stack and Rationale
 

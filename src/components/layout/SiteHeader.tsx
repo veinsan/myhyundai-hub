@@ -4,6 +4,7 @@ import { ChevronDown, MapPin, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { HyundaiOfficialLogo } from "@/components/brand/HyundaiOfficialLogo";
 import { HYUNDAI_SHOWCASE_CARS } from "@/data/hyundaiShowcase";
 
 const MEGA_TABS = [
@@ -14,10 +15,11 @@ const MEGA_TABS = [
 ] as const;
 
 const DIRECT_NAV_LINKS = [
-  { href: "/cabin", label: "3D Cabin Sim" },
-  { href: "/tco", label: "Hyundai Finance & TCO" },
-  { href: "/resale", label: "Trade-In & Battery" },
-  { href: "/service", label: "myHyundaiCare" },
+  { href: "/cabin", label: "Kabin 3D & POV" },
+  { href: "/powertrain", label: "Simulasi Mesin" },
+  { href: "/tco", label: "TCO & Pajak" },
+  { href: "/dealers", label: "Dealer & Garansi" },
+  { href: "/resale", label: "Trade-In & Baterai" },
 ] as const;
 
 export function SiteHeader() {
@@ -33,48 +35,30 @@ export function SiteHeader() {
       className="sticky top-0 z-40 border-b border-[#D8D8D8] bg-[#FFFFFF]"
       onMouseLeave={() => setMegaOpen(false)}
     >
-      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-4 md:px-10">
-        {/* Official Hyundai Indonesia Slanted-H Oval Emblem + Wordmark */}
-        <div className="flex items-center gap-8">
+      <div className="mx-auto flex h-[74px] max-w-[1280px] items-center justify-between gap-4 px-4 md:px-10">
+        {/* Official Hyundai Emblem + Wordmark */}
+        <div className="flex items-center gap-6 xl:gap-8">
           <Link
             href="/"
             onClick={() => {
               setMegaOpen(false);
               setMobileOpen(false);
             }}
-            className="flex items-center gap-2.5 text-[#002C5F] transition-colors hover:text-[#063162]"
+            className="flex shrink-0 items-center transition-opacity hover:opacity-85"
             aria-label="Hyundai Indonesia myHyundai Hub Home"
           >
-            <svg
-              width="38"
-              height="20"
-              viewBox="0 0 64 34"
-              fill="none"
-              aria-hidden="true"
-              className="shrink-0"
-            >
-              <ellipse cx="32" cy="17" rx="30" ry="15" stroke="#002C5F" strokeWidth="3.2" />
-              <path
-                d="M17.5 26.5L25.5 7.5M38.5 26.5L46.5 7.5M20.5 19.5C27.5 17 36.5 17 43.5 14.5"
-                stroke="#002C5F"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-              />
-            </svg>
-            <span className="text-[1.125rem] font-bold tracking-[0.14em] uppercase text-[#002C5F]">
-              HYUNDAI
-            </span>
+            <HyundaiOfficialLogo variant="blue" className="h-[22px] w-auto sm:h-[24px]" />
           </Link>
 
-          {/* Exact hyundai.com/id/id GNB Primary Menu */}
-          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+          {/* Exact hyundai.com/id/id Single-Row GNB Navigation */}
+          <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 lg:flex">
             <button
               type="button"
               onClick={() => setMegaOpen((prev) => !prev)}
               onMouseEnter={() => setMegaOpen(true)}
               aria-expanded={megaOpen}
               aria-controls="hyundai-mega-menu"
-              className={`inline-flex min-h-[72px] items-center gap-1.5 px-3.5 text-sm font-medium transition-colors duration-150 ${
+              className={`inline-flex min-h-[74px] shrink-0 items-center gap-1 whitespace-nowrap px-3 text-sm font-medium transition-colors duration-150 ${
                 megaOpen
                   ? "border-b-2 border-[#002C5F] font-semibold text-[#002C5F]"
                   : "text-[#000000] hover:text-[#002C5F]"
@@ -97,7 +81,7 @@ export function SiteHeader() {
                   href={item.href}
                   onClick={() => setMegaOpen(false)}
                   aria-current={active ? "page" : undefined}
-                  className={`inline-flex min-h-[72px] items-center px-3.5 text-sm font-medium transition-colors duration-150 ${
+                  className={`inline-flex min-h-[74px] shrink-0 items-center whitespace-nowrap px-3 text-sm font-medium transition-colors duration-150 ${
                     active
                       ? "border-b-2 border-[#002C5F] font-semibold text-[#002C5F]"
                       : "text-[#000000] hover:text-[#002C5F]"
@@ -111,19 +95,19 @@ export function SiteHeader() {
         </div>
 
         {/* Right Utility Icons matching hyundai.com/id/id */}
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <Link
-            href="/tco"
-            aria-label="Regional TCO & City Tax Selector"
-            title="Regional TCO & City Tax"
+            href="/dealers"
+            aria-label="Temukan Dealer Terdekat"
+            title="Temukan Dealer Terdekat"
             className="hidden h-[44px] w-[44px] items-center justify-center text-[#000000] transition-colors hover:bg-[#F6F3F2] hover:text-[#002C5F] md:inline-flex"
           >
             <MapPin className="h-[18px] w-[18px]" aria-hidden="true" />
           </Link>
           <Link
             href="/service"
-            aria-label="Search 24-Hour Genuine Parts"
-            title="Search 24-Hour Genuine Parts"
+            aria-label="Cek Garansi & Suku Cadang 24 Jam"
+            title="Cek Garansi & Suku Cadang 24 Jam"
             className="hidden h-[44px] w-[44px] items-center justify-center text-[#000000] transition-colors hover:bg-[#F6F3F2] hover:text-[#002C5F] md:inline-flex"
           >
             <Search className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -131,9 +115,9 @@ export function SiteHeader() {
           <span className="hidden h-5 w-px bg-[#D8D8D8] md:inline-block" aria-hidden="true" />
           <Link
             href="/cabin"
-            className="hidden min-h-[40px] items-center justify-center bg-[#002C5F] px-4 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#063162] sm:inline-flex"
+            className="hidden min-h-[42px] shrink-0 items-center justify-center whitespace-nowrap bg-[#002C5F] px-4 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#063162] sm:inline-flex"
           >
-            3D Simulator
+            Uji Kabin 3D
           </Link>
 
           <button
@@ -169,10 +153,10 @@ export function SiteHeader() {
                     role="tab"
                     aria-selected={megaTab === tab.id}
                     onClick={() => setMegaTab(tab.id)}
-                    className={`min-h-[38px] px-4 text-xs font-semibold transition-colors ${
+                    className={`min-h-[40px] px-4 text-sm font-semibold transition-colors ${
                       megaTab === tab.id
                         ? "bg-[#444444] text-white"
-                        : "bg-white text-[#444444] hover:bg-[#F6F3F2] hover:text-[#000000]"
+                        : "bg-white text-[#333333] hover:bg-[#F6F3F2] hover:text-[#000000]"
                     }`}
                   >
                     {tab.label}
@@ -183,9 +167,9 @@ export function SiteHeader() {
                 type="button"
                 onClick={() => setMegaOpen(false)}
                 aria-label="Close Cari Mobil menu"
-                className="inline-flex h-9 w-9 items-center justify-center text-[#444444] hover:bg-[#F6F3F2] hover:text-[#000000]"
+                className="inline-flex h-10 w-10 items-center justify-center text-[#333333] hover:bg-[#F6F3F2] hover:text-[#000000]"
               >
-                <X className="h-4 w-4" aria-hidden="true" />
+                <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
 
@@ -196,7 +180,7 @@ export function SiteHeader() {
                   className="flex flex-col justify-between border border-[#D8D8D8] bg-[#FFFFFF] p-4 transition-colors hover:border-[#002C5F]"
                 >
                   <div>
-                    <div className="flex h-[112px] items-center justify-center overflow-hidden bg-[#F6F3F2]">
+                    <div className="flex h-[116px] items-center justify-center overflow-hidden bg-[#F6F3F2]">
                       <img
                         src={car.imageSrc}
                         alt={car.name}
@@ -207,25 +191,25 @@ export function SiteHeader() {
                         }
                       />
                     </div>
-                    <p className="mt-3 text-sm font-semibold text-[#000000]">{car.name}</p>
-                    <p className="mt-0.5 text-xs tabular-nums text-[#595959]">
+                    <p className="mt-3 text-base font-semibold text-[#000000]">{car.name}</p>
+                    <p className="mt-0.5 text-sm tabular-nums text-[#4A4A4A]">
                       Dari <strong className="text-[#002C5F]">{car.startingPriceLabel}</strong>
                     </p>
                   </div>
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-3.5 flex gap-2">
                     <Link
                       href={car.simHref}
                       onClick={() => setMegaOpen(false)}
-                      className="inline-flex min-h-[36px] flex-1 items-center justify-center bg-[#002C5F] px-3 text-xs font-semibold text-white hover:bg-[#063162]"
+                      className="inline-flex min-h-[40px] flex-1 items-center justify-center bg-[#002C5F] px-3 text-sm font-semibold text-white hover:bg-[#063162]"
                     >
-                      {car.has3DSim ? "3D Cabin" : "Detail"}
+                      {car.has3DSim ? "3D & POV" : "Detail"}
                     </Link>
                     <Link
-                      href={car.tcoHref}
+                      href={`/dealers?model=${car.id}`}
                       onClick={() => setMegaOpen(false)}
-                      className="inline-flex min-h-[36px] flex-1 items-center justify-center border border-[#000000] bg-white px-3 text-xs font-semibold text-[#000000] hover:bg-[#F2F2F2]"
+                      className="inline-flex min-h-[40px] flex-1 items-center justify-center border border-[#000000] bg-white px-3 text-sm font-semibold text-[#000000] hover:bg-[#F2F2F2]"
                     >
-                      Cek TCO
+                      Cek Dealer
                     </Link>
                   </div>
                 </div>
@@ -248,13 +232,13 @@ export function SiteHeader() {
                 href="/"
                 onClick={() => setMobileOpen(false)}
                 aria-current={pathname === "/" ? "page" : undefined}
-                className={`flex min-h-[44px] items-center px-3 text-sm font-medium ${
+                className={`flex min-h-[46px] items-center px-3 text-sm font-semibold ${
                   pathname === "/"
                     ? "bg-[#444444] text-white"
                     : "text-[#000000] hover:bg-[#F6F3F2]"
                 }`}
               >
-                Beranda (Hyundai ID Hub)
+                Beranda (Hyundai Indonesia)
               </Link>
             </li>
             {DIRECT_NAV_LINKS.map((item) => {
@@ -265,7 +249,7 @@ export function SiteHeader() {
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-h-[44px] items-center px-3 text-sm font-medium ${
+                    className={`flex min-h-[46px] items-center px-3 text-sm font-semibold ${
                       active
                         ? "bg-[#444444] text-white"
                         : "text-[#000000] hover:bg-[#F6F3F2]"
@@ -276,6 +260,20 @@ export function SiteHeader() {
                 </li>
               );
             })}
+            <li>
+              <Link
+                href="/service"
+                onClick={() => setMobileOpen(false)}
+                aria-current={pathname === "/service" ? "page" : undefined}
+                className={`flex min-h-[46px] items-center px-3 text-sm font-semibold ${
+                  pathname === "/service"
+                    ? "bg-[#444444] text-white"
+                    : "text-[#000000] hover:bg-[#F6F3F2]"
+                }`}
+              >
+                myHyundaiCare (After-Sales)
+              </Link>
+            </li>
           </ul>
         </nav>
       )}

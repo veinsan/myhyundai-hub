@@ -11,5 +11,5 @@
 | M-06 | Implement Module 4: After-Sales Trust Hub (Warranty Claim Tracker, 24-Hour Parts Checker, Order Tracker) | Done | Verified 3-day SLA tracking, live HQ appeal escalation flow, searchable 500-SKU parts sample, and NEIRA wall-charger delivery timeline. |
 | M-07 | Build selective Hyundai Indonesia landing overview and responsive polish | Done | Verified curated 4-model showcase, live 3D studio hero preview, 4-module navigation, and anti-slop / Impeccable audit compliance. |
 | M-08 | Run `verify-data-and-ui` audit, production build check, and capture paper screenshots | In Progress | Build, calculator checks, anti-slop checks, and Impeccable detector passed; browser screenshots for IAF paper ready to capture from `npm run dev` or live Vercel URL. |
-| M-09 | Deploy prototype to Vercel and verify live URL and QR code | Pending | Ready to deploy after owner commits/pushes to GitHub (`origin/main`). |
+| M-09 | Deploy prototype to Vercel and verify live URL and QR code | Done | Live production URL verified at `https://myhyundai-hub.vercel.app` (all routes and Blender GLBs returning HTTP 200). |
 | M-10 | Optional: Connect Supabase persistence for demo claim/lead submissions | Pending | Deferred unless owner confirms persistence is needed post-MVP. |

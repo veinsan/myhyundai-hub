@@ -10,11 +10,12 @@ import {
   useProgress,
 } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-import type { FamilyOccupantSpec } from "@/data/familyOccupants";
+import type { FamilyOccupantSpec, SeatSlotId } from "@/data/familyOccupants";
 import type { CargoItemSpec, SeatConfiguration, VehicleSpec } from "@/data/vehicles";
+import type { OccupantDisplayStyle, VehicleSeatAnchors } from "./FamilyOccupants3D";
 import { HyundaiVehicle3D } from "./HyundaiVehicle3D";
 import {
   AtmosphericParticles,
@@ -23,9 +24,39 @@ import {
   VolumetricLightShafts,
 } from "./IrlPostEffects";
 
-export type CameraPreset = "cutaway-34" | "rear-trunk" | "top-plan" | "side-profile";
+export type CameraPreset =
+  | "cutaway-34"
+  | "rear-trunk"
+  | "top-plan"
+  | "side-profile"
+  | "pov-driver"
+  | "pov-front-passenger"
+  | "pov-row2"
+  | "pov-row3";
 
-const CAMERA_PRESETS: Record<CameraPreset, { pos: [number, number, number]; target: [number, number, number] }> = {
+export function isInteriorPovPreset(preset: CameraPreset): boolean {
+  return preset.startsWith("pov-");
+}
+
+function povHiddenHeadSlot(preset: CameraPreset): SeatSlotId | null {
+  switch (preset) {
+    case "pov-driver":
+      return "row1-driver";
+    case "pov-front-passenger":
+      return "row1-front";
+    case "pov-row2":
+      return "row2-center";
+    case "pov-row3":
+      return "row3-left";
+    default:
+      return null;
+  }
+}
+
+const EXTERIOR_CAMERA_PRESETS: Record<
+  "cutaway-34" | "rear-trunk" | "top-plan" | "side-profile",
+  { pos: [number, number, number]; target: [number, number, number] }
+> = {
   "cutaway-34": { pos: [4.6, 2.15, -4.45], target: [0, 0.74, 0.05] },
   "rear-trunk": { pos: [0.75, 1.95, 6.1], target: [0, 0.95, 0.8] },
   "top-plan": { pos: [0.01, 8.6, 0.35], target: [0, 0.4, 0.1] },
@@ -37,8 +68,7 @@ const PRESET_ASPECT = 1.36;
 
 /**
  * Detects mobile devices and integrated / weak GPUs (e.g., Intel UHD, SwiftShader, mobile Mali/Adreno)
- * so heavy N8AO, planar reflections, volumetric shafts, and motion blur automatically turn off
- * to maintain smooth ~30+ fps interactivity.
+ * while permitting modern Intel Arc GPUs and discrete GPUs to run full IRL Ultra FX.
  */
 export function detectLowPowerGpu(): boolean {
   if (typeof window === "undefined") return true;
@@ -57,8 +87,11 @@ export function detectLowPowerGpu(): boolean {
     const ext = gl.getExtension("WEBGL_debug_renderer_info");
     if (ext) {
       const renderer = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "").toLowerCase();
+      // Intel Arc Meteor Lake / Alchemist has strong shader throughput; keep UHD/HD/Iris/mobile light
+      if (renderer.includes("arc")) {
+        return false;
+      }
       const weakPatterns = [
-        "intel",
         "uhd",
         "iris",
         "hd graphics",
@@ -68,7 +101,6 @@ export function detectLowPowerGpu(): boolean {
         "mali",
         "adreno",
         "powervr",
-        "mesa",
       ];
       if (weakPatterns.some((p) => renderer.includes(p))) {
         return true;
@@ -81,28 +113,89 @@ export function detectLowPowerGpu(): boolean {
   return false;
 }
 
+function resolveCameraFraming(
+  preset: CameraPreset,
+  anchors: VehicleSeatAnchors | null,
+  pullBack: number
+): { pos: THREE.Vector3; target: THREE.Vector3; fov: number } {
+  if (!isInteriorPovPreset(preset)) {
+    const cfg = EXTERIOR_CAMERA_PRESETS[preset as keyof typeof EXTERIOR_CAMERA_PRESETS];
+    const target = new THREE.Vector3(...cfg.target);
+    const pos = new THREE.Vector3(...cfg.pos)
+      .sub(target)
+      .multiplyScalar(pullBack)
+      .add(target);
+    return { pos, target, fov: 34 };
+  }
+
+  // Fallback seat coordinates if GLB anchors are still loading
+  const r1 = anchors?.row1 ?? { z: -0.25, seatTopY: 0.62, outerX: 0.42 };
+  const r2 = anchors?.row2 ?? { z: 0.56, seatTopY: 0.61, outerX: 0.46 };
+  const r3 = anchors?.row3 ?? { z: 1.38, seatTopY: 0.59, outerX: 0.36 };
+
+  switch (preset) {
+    case "pov-driver":
+      return {
+        // Eye level of Indonesian RHD driver (+X right side), looking forward through windshield over steering wheel
+        pos: new THREE.Vector3(r1.outerX, r1.seatTopY + 0.67, r1.z + 0.05),
+        target: new THREE.Vector3(r1.outerX * 0.48, r1.seatTopY + 0.55, r1.z - 2.3),
+        fov: 62,
+      };
+    case "pov-front-passenger":
+      return {
+        // Eye level of Front Left passenger (Istri / Spouse), looking forward & slightly across panoramic screen
+        pos: new THREE.Vector3(-r1.outerX, r1.seatTopY + 0.63, r1.z + 0.05),
+        target: new THREE.Vector3(-r1.outerX * 0.25, r1.seatTopY + 0.54, r1.z - 2.2),
+        fov: 62,
+      };
+    case "pov-row2":
+      return {
+        // Seated Row 2 perspective checking knee room behind Row 1 and flat floor
+        pos: new THREE.Vector3(0, r2.seatTopY + 0.62, r2.z + 0.06),
+        target: new THREE.Vector3(0, r2.seatTopY + 0.46, r1.z - 1.25),
+        fov: 64,
+      };
+    case "pov-row3":
+    default:
+      return {
+        // Seated Row 3 perspective checking 3rd-row legroom and forward sightlines
+        pos: new THREE.Vector3(-r3.outerX * 0.55, r3.seatTopY + 0.59, r3.z + 0.05),
+        target: new THREE.Vector3(0, r2.seatTopY + 0.5, r2.z - 1.35),
+        fov: 65,
+      };
+  }
+}
+
 function CameraRig({
   preset,
+  anchors,
   reducedMotion,
   controlsRef,
 }: {
   preset: CameraPreset;
+  anchors: VehicleSeatAnchors | null;
   reducedMotion: boolean;
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
 }) {
   const { camera } = useThree();
   const pullBack = useThree(({ size }) => Math.max(1, PRESET_ASPECT / (size.width / size.height)));
-  const desiredPos = useRef(new THREE.Vector3(...CAMERA_PRESETS[preset].pos));
-  const desiredTarget = useRef(new THREE.Vector3(...CAMERA_PRESETS[preset].target));
+  const desiredPos = useRef(new THREE.Vector3(...EXTERIOR_CAMERA_PRESETS["cutaway-34"].pos));
+  const desiredTarget = useRef(new THREE.Vector3(...EXTERIOR_CAMERA_PRESETS["cutaway-34"].target));
+  const desiredFov = useRef(34);
   const transitioning = useRef(false);
 
   useEffect(() => {
-    const cfg = CAMERA_PRESETS[preset];
-    desiredPos.current.set(...cfg.pos);
-    desiredTarget.current.set(...cfg.target);
-    desiredPos.current.sub(desiredTarget.current).multiplyScalar(pullBack).add(desiredTarget.current);
+    const framing = resolveCameraFraming(preset, anchors, pullBack);
+    desiredPos.current.copy(framing.pos);
+    desiredTarget.current.copy(framing.target);
+    desiredFov.current = framing.fov;
+
     if (reducedMotion) {
       camera.position.copy(desiredPos.current);
+      if (camera instanceof THREE.PerspectiveCamera) {
+        camera.fov = desiredFov.current;
+        camera.updateProjectionMatrix();
+      }
       if (controlsRef.current) {
         controlsRef.current.target.copy(desiredTarget.current);
         controlsRef.current.update();
@@ -111,17 +204,21 @@ function CameraRig({
     } else {
       transitioning.current = true;
     }
-  }, [preset, reducedMotion, camera, controlsRef, pullBack]);
+  }, [preset, anchors, reducedMotion, camera, controlsRef, pullBack]);
 
   useFrame((_, delta) => {
     if (!transitioning.current) return;
-    const step = Math.min(1, delta * 5.2);
+    const step = Math.min(1, delta * 5.6);
     camera.position.lerp(desiredPos.current, step);
+    if (camera instanceof THREE.PerspectiveCamera) {
+      camera.fov = THREE.MathUtils.lerp(camera.fov, desiredFov.current, step);
+      camera.updateProjectionMatrix();
+    }
     if (controlsRef.current) {
       controlsRef.current.target.lerp(desiredTarget.current, step);
       controlsRef.current.update();
     }
-    if (camera.position.distanceTo(desiredPos.current) < 0.04) {
+    if (camera.position.distanceTo(desiredPos.current) < 0.03) {
       transitioning.current = false;
     }
   });
@@ -152,12 +249,13 @@ export interface VehicleStageCanvasProps {
   selectedCargoIds: string[];
   cargoCatalog: CargoItemSpec[];
   occupants?: FamilyOccupantSpec[];
+  occupantDisplayStyle?: OccupantDisplayStyle;
   viewMode: "cutaway" | "exterior";
   paintHex: string;
   tailgateOpen: boolean;
   cameraPreset: CameraPreset;
   envPreset?: EnvironmentPresetId;
-  /** "auto" disables heavy N8AO/reflection/volumetric/motion-blur on mobile & integrated GPUs. */
+  /** "auto" disables heavy N8AO/reflection/volumetric/motion-blur on mobile & weak GPUs. */
   ultraFx?: boolean | "auto";
   turntable?: boolean;
   heightClassName?: string;
@@ -169,6 +267,7 @@ export function VehicleStageCanvas({
   selectedCargoIds,
   cargoCatalog,
   occupants = [],
+  occupantDisplayStyle = "realistic",
   viewMode,
   paintHex,
   tailgateOpen,
@@ -176,15 +275,20 @@ export function VehicleStageCanvas({
   envPreset = "showroom",
   ultraFx = "auto",
   turntable = false,
-  heightClassName = "h-[420px] sm:h-[500px]",
+  heightClassName = "h-[460px] sm:h-[540px]",
 }: VehicleStageCanvasProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [lowPowerGpu, setLowPowerGpu] = useState(true);
   const [failedVehicleId, setFailedVehicleId] = useState<string | null>(null);
+  const [seatAnchors, setSeatAnchors] = useState<VehicleSeatAnchors | null>(null);
   const loading = useProgress((state) => state.active);
   const failed = failedVehicleId === vehicle.id;
+
+  const handleAnchorsReady = useCallback((anchors: VehicleSeatAnchors) => {
+    setSeatAnchors(anchors);
+  }, []);
 
   useEffect(() => {
     setLowPowerGpu(detectLowPowerGpu());
@@ -196,6 +300,9 @@ export function VehicleStageCanvas({
   }, []);
 
   const effectiveUltraFx = ultraFx === "auto" ? !lowPowerGpu : ultraFx;
+  const inPov = isInteriorPovPreset(cameraPreset);
+  const effectiveViewMode = inPov ? "exterior" : viewMode;
+  const hiddenHeadSlot = povHiddenHeadSlot(cameraPreset);
 
   const isShowroom = envPreset === "showroom";
   const isGolden = envPreset === "golden-hour";
@@ -220,6 +327,17 @@ export function VehicleStageCanvas({
       ? [6, 10, -5]
       : [10, 14, -8];
 
+  const povLabel =
+    cameraPreset === "pov-driver"
+      ? "Driver POV (RHD Right Seat)"
+      : cameraPreset === "pov-front-passenger"
+        ? "Front Passenger POV (Left Seat)"
+        : cameraPreset === "pov-row2"
+          ? "Row 2 Passenger POV"
+          : cameraPreset === "pov-row3"
+            ? "Row 3 Passenger POV"
+            : null;
+
   return (
     <div
       className={`relative w-full overflow-hidden border border-[#D8D8D8] ${heightClassName}`}
@@ -235,9 +353,9 @@ export function VehicleStageCanvas({
         shadows={effectiveUltraFx ? "percentage" : true}
         dpr={effectiveUltraFx ? [1, 1.75] : [1, 1.25]}
         camera={{
-          position: CAMERA_PRESETS[cameraPreset].pos,
+          position: EXTERIOR_CAMERA_PRESETS["cutaway-34"].pos,
           fov: 34,
-          near: 0.1,
+          near: 0.06,
           far: 120,
         }}
         gl={{
@@ -250,10 +368,8 @@ export function VehicleStageCanvas({
         <color attach="background" args={[bgColor]} />
         <fog attach="fog" args={[bgColor, 16, 34]} />
 
-        {/* Real PCSS Soft Shadows (disabled automatically on mobile / integrated GPU) */}
         {effectiveUltraFx && <SoftShadows size={22} samples={12} focus={0.45} />}
 
-        {/* Physical Atmospheric Sky Dome for Outdoor Golden Hour & Daylight (offline, zero CDN) */}
         {!isShowroom && (
           <Sky
             distance={450000}
@@ -267,7 +383,7 @@ export function VehicleStageCanvas({
           />
         )}
 
-        {/* 100% Offline Procedural HDRI Softbox Reflections (CSP connect-src 'self' compliant) */}
+        {/* 100% Offline Procedural HDRI Reflections (CSP connect-src 'self' compliant) */}
         <Environment resolution={effectiveUltraFx ? 256 : 128} frames={1}>
           <Lightformer
             form="rect"
@@ -310,14 +426,17 @@ export function VehicleStageCanvas({
           />
         </Environment>
 
-        <ambientLight intensity={effectiveUltraFx && isShowroom ? 0.34 : 0.44} />
+        <ambientLight intensity={inPov ? 0.65 : effectiveUltraFx && isShowroom ? 0.34 : 0.44} />
         <hemisphereLight
           args={[
             isGolden ? "#FFDAB0" : "#E8F2FC",
             effectiveUltraFx && isShowroom ? "#181B22" : "#CFCAC4",
-            effectiveUltraFx && isShowroom ? 0.45 : 0.6,
+            inPov ? 0.8 : effectiveUltraFx && isShowroom ? 0.45 : 0.6,
           ]}
         />
+        {/* Soft cabin dome light when sitting inside Driver/Passenger POV */}
+        {inPov && <pointLight position={[0, 1.45, 0.2]} intensity={0.75} distance={4} color="#FFFBF4" />}
+
         <directionalLight
           position={isGolden ? [8, 4.5, -7] : [5.5, 9, -4.5]}
           intensity={isGolden ? 2.15 : 1.65}
@@ -334,7 +453,6 @@ export function VehicleStageCanvas({
         />
         <directionalLight position={[-5, 5, 5]} intensity={0.55} color="#DCEEF8" />
 
-        {/* Real-Time Planar Reflections on Discrete GPUs; Lightweight Showroom Plinth on Mobile / Intel UHD */}
         {effectiveUltraFx ? (
           <>
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.002, 0]} receiveShadow>
@@ -376,7 +494,7 @@ export function VehicleStageCanvas({
           </>
         )}
 
-        {viewMode === "cutaway" && (
+        {effectiveViewMode === "cutaway" && (
           <gridHelper
             args={[
               6.4,
@@ -388,15 +506,13 @@ export function VehicleStageCanvas({
           />
         )}
 
-        {/* Volumetric Light Shafts & Dust Motes (automatically off on mobile / weak GPU) */}
-        <VolumetricLightShafts envPreset={envPreset} visible={effectiveUltraFx} />
+        <VolumetricLightShafts envPreset={envPreset} visible={effectiveUltraFx && !inPov} />
         <AtmosphericParticles
           envPreset={envPreset}
-          visible={effectiveUltraFx}
+          visible={effectiveUltraFx && !inPov}
           reducedMotion={reducedMotion}
         />
 
-        {/* Blender GLB Vehicle + Family Occupants + Cargo with ErrorBoundary & Suspense */}
         {vehicle.cabin3D && (
           <ModelErrorBoundary key={vehicle.id} onError={() => setFailedVehicleId(vehicle.id)}>
             <Suspense fallback={null}>
@@ -407,11 +523,14 @@ export function VehicleStageCanvas({
                 selectedCargoIds={selectedCargoIds}
                 cargoCatalog={cargoCatalog}
                 occupants={occupants}
-                viewMode={viewMode}
+                occupantDisplayStyle={occupantDisplayStyle}
+                hiddenHeadSlot={hiddenHeadSlot}
+                viewMode={effectiveViewMode}
                 paintHex={paintHex}
                 tailgateOpen={tailgateOpen}
                 reducedMotion={reducedMotion}
-                turntable={turntable}
+                turntable={turntable && !inPov}
+                onAnchorsReady={handleAnchorsReady}
               />
             </Suspense>
           </ModelErrorBoundary>
@@ -423,25 +542,29 @@ export function VehicleStageCanvas({
           enablePan={false}
           enableDamping
           dampingFactor={0.075}
-          minDistance={2.8}
-          maxDistance={14}
+          minDistance={inPov ? 0.15 : 2.8}
+          maxDistance={inPov ? 2.6 : 14}
           minPolarAngle={0.14}
           maxPolarAngle={Math.PI / 2 - 0.04}
         />
 
-        <CameraRig preset={cameraPreset} reducedMotion={reducedMotion} controlsRef={controlsRef} />
+        <CameraRig
+          preset={cameraPreset}
+          anchors={seatAnchors}
+          reducedMotion={reducedMotion}
+          controlsRef={controlsRef}
+        />
 
-        {/* IRL Post-Processing: N8AO + Bloom + Camera Motion Blur + ACES (auto-disabled on weak GPUs) */}
         <IrlPostProcessing
           enableUltraFx={effectiveUltraFx}
-          enableMotionBlur={effectiveUltraFx && !reducedMotion}
+          enableMotionBlur={effectiveUltraFx && !reducedMotion && !inPov}
         />
       </Canvas>
 
       {(loading || failed) && (
         <div
           role="status"
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border border-[#D8D8D8] bg-[#FFFFFF] px-4 py-2 text-sm text-[#444444]"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border border-[#D8D8D8] bg-[#FFFFFF] px-4 py-2 text-sm text-[#333333]"
         >
           {failed
             ? "The 3D model could not be loaded. Refresh the page to try again."
@@ -449,24 +572,24 @@ export function VehicleStageCanvas({
         </div>
       )}
 
+      {/* Top-Left Interior POV Indicator Banner */}
+      {povLabel && (
+        <div className="pointer-events-none absolute left-3 top-3 border border-[#002C5F] bg-[#002C5F] px-3.5 py-1.5 text-xs font-semibold text-white">
+          {povLabel} &middot; Drag to look around cabin
+        </div>
+      )}
+
       {/* Bottom architectural HUD scale caption */}
-      <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 border border-[#D8D8D8] bg-[#FFFFFF]/95 px-3 py-1.5 text-xs text-[#444444]">
+      <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 border border-[#D8D8D8] bg-[#FFFFFF]/95 px-3.5 py-2 text-xs text-[#333333]">
         <span className="font-semibold text-[#002C5F]">{vehicle.name}</span>
         <span className="tabular-nums">
           L {vehicle.dimensionsMm.length} x W {vehicle.dimensionsMm.width} x H {vehicle.dimensionsMm.height} mm
         </span>
         {occupants.length > 0 && (
           <span className="font-semibold tabular-nums text-[#002C5F]">
-            {occupants.length} Family Occupants
+            {occupants.length} Occupants ({occupantDisplayStyle === "silhouette" ? "Silhouette" : "Realistic"})
           </span>
         )}
-        <span className="hidden sm:inline text-[#595959]">
-          {effectiveUltraFx
-            ? "IRL Ultra FX (AO + Reflections + Volumetric + Motion Blur)"
-            : lowPowerGpu
-              ? "Auto-Balanced (Mobile / Integrated GPU)"
-              : "Balanced Mode"}
-        </span>
       </div>
     </div>
   );

@@ -4,11 +4,16 @@ import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import type { FamilyOccupantSpec } from "@/data/familyOccupants";
+import type { FamilyOccupantSpec, SeatSlotId } from "@/data/familyOccupants";
 import type { Cabin3DProfile, CargoItemSpec, SeatConfiguration, VehicleSpec } from "@/data/vehicles";
 import { CargoMesh3D } from "./CargoMesh3D";
 import { computeCargoPlacement } from "./cargoPlacement";
-import { FamilyOccupants3D, type SeatRowAnchor, type VehicleSeatAnchors } from "./FamilyOccupants3D";
+import {
+  FamilyOccupants3D,
+  type OccupantDisplayStyle,
+  type SeatRowAnchor,
+  type VehicleSeatAnchors,
+} from "./FamilyOccupants3D";
 
 interface HyundaiVehicle3DProps {
   vehicle: VehicleSpec;
@@ -18,11 +23,14 @@ interface HyundaiVehicle3DProps {
   selectedCargoIds: string[];
   cargoCatalog: CargoItemSpec[];
   occupants?: FamilyOccupantSpec[];
+  occupantDisplayStyle?: OccupantDisplayStyle;
+  hiddenHeadSlot?: SeatSlotId | null;
   viewMode: "cutaway" | "exterior";
   paintHex: string;
   tailgateOpen: boolean;
   reducedMotion: boolean;
   turntable?: boolean;
+  onAnchorsReady?: (anchors: VehicleSeatAnchors) => void;
 }
 
 /** Shell materials that would block the X-ray view, so the cutaway leaves them out. */
@@ -97,7 +105,6 @@ function extractSeatAnchors(
 
   const row1: SeatRowAnchor = row1Box
     ? {
-        // Front seat cushion sits ahead of the backrest (center slightly forward of full row1 box center)
         z: THREE.MathUtils.lerp(row1Box.min.z, row1Box.max.z, 0.48),
         seatTopY: row2BaseBox ? row2BaseBox.max.y - 0.02 : row1Box.min.y + 0.22,
         outerX: Math.min(cabinW * 0.29, (row1Box.max.x - row1Box.min.x) * 0.29),
@@ -238,17 +245,24 @@ export function HyundaiVehicle3D({
   selectedCargoIds,
   cargoCatalog,
   occupants = [],
+  occupantDisplayStyle = "realistic",
+  hiddenHeadSlot = null,
   viewMode,
   paintHex,
   tailgateOpen,
   reducedMotion,
   turntable = false,
+  onAnchorsReady,
 }: HyundaiVehicle3DProps) {
   const rootRef = useRef<THREE.Group>(null);
   // Models are plain quantised GLB files, so no Draco or Meshopt decoder is requested.
   const { scene: source } = useGLTF(profile.modelUrl, false, false);
   const rig = useMemo(() => createRig(source, vehicle, profile), [source, vehicle, profile]);
   const isCutaway = viewMode === "cutaway";
+
+  useEffect(() => {
+    onAnchorsReady?.(rig.seatAnchors);
+  }, [rig.seatAnchors, onAnchorsReady]);
 
   useEffect(() => () => rig.materials.forEach((m) => m.dispose()), [rig]);
 
@@ -307,7 +321,7 @@ export function HyundaiVehicle3D({
 
       <GroundShadow length={L} width={vehicle.dimensionsMm.width / 1000} />
 
-      {/* Articulated 3D Indonesian Family Occupants anchored to real Blender seat nodes */}
+      {/* Blender-built Seated Family Occupants anchored to real Blender seat nodes */}
       {occupants.length > 0 && (
         <FamilyOccupants3D
           occupants={occupants}
@@ -315,6 +329,8 @@ export function HyundaiVehicle3D({
           hasRow3={profile.rows === 3 && !folded.row3}
           flatFloor={profile.flatFloor}
           reducedMotion={reducedMotion}
+          displayStyle={occupantDisplayStyle}
+          hiddenHeadSlot={hiddenHeadSlot}
         />
       )}
 
