@@ -113,67 +113,216 @@ export function detectLowPowerGpu(): boolean {
   return false;
 }
 
-function resolveCameraFraming(
+/** Seated eye-point camera positions (meters, Three.js +X right / +Y up / -Z front). */
+function resolvePovEyePosition(
   preset: CameraPreset,
-  anchors: VehicleSeatAnchors | null,
-  pullBack: number
-): { pos: THREE.Vector3; target: THREE.Vector3; fov: number } {
-  if (!isInteriorPovPreset(preset)) {
-    const cfg = EXTERIOR_CAMERA_PRESETS[preset as keyof typeof EXTERIOR_CAMERA_PRESETS];
-    const target = new THREE.Vector3(...cfg.target);
-    const pos = new THREE.Vector3(...cfg.pos)
-      .sub(target)
-      .multiplyScalar(pullBack)
-      .add(target);
-    return { pos, target, fov: 34 };
-  }
-
-  // Fallback seat coordinates if GLB anchors are still loading
-  const r1 = anchors?.row1 ?? { z: -0.25, seatTopY: 0.62, outerX: 0.42 };
-  const r2 = anchors?.row2 ?? { z: 0.56, seatTopY: 0.61, outerX: 0.46 };
-  const r3 = anchors?.row3 ?? { z: 1.38, seatTopY: 0.59, outerX: 0.36 };
+  anchors: VehicleSeatAnchors | null
+): { eyePos: THREE.Vector3; defaultYaw: number; defaultPitch: number; fov: number } {
+  const r1 = anchors?.row1 ?? { z: -0.25, seatTopY: 0.62, outerX: 0.36 };
+  const r2 = anchors?.row2 ?? { z: 0.56, seatTopY: 0.61, outerX: 0.44 };
+  const r3 = anchors?.row3 ?? { z: 1.38, seatTopY: 0.59, outerX: 0.35 };
+  // Align seated front eyes cleanly with the steering wheel center & passenger seat axis
+  const frontEyeX = Math.min(r1.outerX, 0.355);
 
   switch (preset) {
     case "pov-driver":
       return {
-        // Eye level of Indonesian RHD driver (+X right side), looking forward through windshield over steering wheel
-        pos: new THREE.Vector3(r1.outerX, r1.seatTopY + 0.67, r1.z + 0.05),
-        target: new THREE.Vector3(r1.outerX * 0.48, r1.seatTopY + 0.55, r1.z - 2.3),
-        fov: 62,
+        // Indonesian RHD driver (+X right side): eye level looking right over the steering wheel & dual 12.3" cluster
+        eyePos: new THREE.Vector3(frontEyeX, r1.seatTopY + 0.63, r1.z + 0.04),
+        defaultYaw: 0.04,
+        defaultPitch: -0.09,
+        fov: 58,
       };
     case "pov-front-passenger":
       return {
-        // Eye level of Front Left passenger (Istri / Spouse), looking forward & slightly across panoramic screen
-        pos: new THREE.Vector3(-r1.outerX, r1.seatTopY + 0.63, r1.z + 0.05),
-        target: new THREE.Vector3(-r1.outerX * 0.25, r1.seatTopY + 0.54, r1.z - 2.2),
-        fov: 62,
+        // Front left passenger (-X left side): eye level facing forward, slight glance across dashboard & center screen
+        eyePos: new THREE.Vector3(-frontEyeX, r1.seatTopY + 0.60, r1.z + 0.04),
+        defaultYaw: -0.05,
+        defaultPitch: -0.07,
+        fov: 58,
       };
     case "pov-row2":
       return {
-        // Seated Row 2 perspective checking knee room behind Row 1 and flat floor
-        pos: new THREE.Vector3(0, r2.seatTopY + 0.62, r2.z + 0.06),
-        target: new THREE.Vector3(0, r2.seatTopY + 0.46, r1.z - 1.25),
-        fov: 64,
+        // Row 2 seated passenger checking cabin sightline, knee room, and overhead rear AC / panoramic roof
+        eyePos: new THREE.Vector3(0, r2.seatTopY + 0.60, r2.z + 0.05),
+        defaultYaw: 0,
+        defaultPitch: -0.06,
+        fov: 60,
       };
     case "pov-row3":
     default:
       return {
-        // Seated Row 3 perspective checking 3rd-row legroom and forward sightlines
-        pos: new THREE.Vector3(-r3.outerX * 0.55, r3.seatTopY + 0.59, r3.z + 0.05),
-        target: new THREE.Vector3(0, r2.seatTopY + 0.5, r2.z - 1.35),
-        fov: 65,
+        // Row 3 seated passenger checking full 3-row visibility and forward legroom
+        eyePos: new THREE.Vector3(-r3.outerX * 0.52, r3.seatTopY + 0.57, r3.z + 0.04),
+        defaultYaw: -0.04,
+        defaultPitch: -0.05,
+        fov: 60,
       };
   }
 }
 
-function CameraRig({
+const MAX_EYE_YAW_RAD = THREE.MathUtils.degToRad(74); // Strictly clamped left/right gaze inside cabin
+const MIN_EYE_PITCH_RAD = THREE.MathUtils.degToRad(-14); // Subtle downward glance to wheel/console
+const MAX_EYE_PITCH_RAD = THREE.MathUtils.degToRad(9); // Subtle upward glance to mirror/roof
+
+/**
+ * Locked Eye-Only POV Camera Controller.
+ * Keeps camera position 100% locked inside the selected seat (zero zoom, zero pan, zero escaping the cabin)
+ * and rotates strictly like human eyes/head turning left and right.
+ */
+function EyeLookPovController({
   preset,
   anchors,
   reducedMotion,
-  controlsRef,
+  targetYawRef,
+  targetPitchRef,
+  onYawDegreesChange,
 }: {
   preset: CameraPreset;
   anchors: VehicleSeatAnchors | null;
+  reducedMotion: boolean;
+  targetYawRef: React.MutableRefObject<number>;
+  targetPitchRef: React.MutableRefObject<number>;
+  onYawDegreesChange: (deg: number) => void;
+}) {
+  const { camera, gl } = useThree();
+  const currentYaw = useRef(0);
+  const currentPitch = useRef(-0.08);
+  const eyePosRef = useRef(new THREE.Vector3(0.35, 1.25, -0.2));
+  const lastReportedDeg = useRef<number>(999);
+
+  // Snap eye position & reset gaze forward whenever POV seat or vehicle anchors change
+  useEffect(() => {
+    const { eyePos, defaultYaw, defaultPitch, fov } = resolvePovEyePosition(preset, anchors);
+    eyePosRef.current.copy(eyePos);
+    targetYawRef.current = defaultYaw;
+    targetPitchRef.current = defaultPitch;
+    currentYaw.current = defaultYaw;
+    currentPitch.current = defaultPitch;
+
+    camera.position.copy(eyePos);
+    camera.rotation.order = "YXZ";
+    camera.rotation.set(defaultPitch, defaultYaw, 0, "YXZ");
+    if (camera instanceof THREE.PerspectiveCamera) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
+    const deg = Math.round(THREE.MathUtils.radToDeg(defaultYaw));
+    lastReportedDeg.current = deg;
+    onYawDegreesChange(deg);
+  }, [preset, anchors, camera, targetYawRef, targetPitchRef, onYawDegreesChange]);
+
+  // Pointer drag (horizontal left/right gaze + subtle clamped vertical) & keyboard arrow keys; wheel zoom blocked
+  useEffect(() => {
+    const dom = gl.domElement;
+    let dragging = false;
+    let prevX = 0;
+    let prevY = 0;
+
+    const onPointerDown = (e: PointerEvent) => {
+      dragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
+      dom.setPointerCapture(e.pointerId);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      if (!dragging) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      prevX = e.clientX;
+      prevY = e.clientY;
+
+      // Primary horizontal eye turn left/right (clamped strictly inside cabin)
+      targetYawRef.current = THREE.MathUtils.clamp(
+        targetYawRef.current + dx * 0.0044,
+        -MAX_EYE_YAW_RAD,
+        MAX_EYE_YAW_RAD
+      );
+      // Very subtle vertical glance (heavily damped so movement stays focused left-right like eyes)
+      targetPitchRef.current = THREE.MathUtils.clamp(
+        targetPitchRef.current + dy * 0.0012,
+        MIN_EYE_PITCH_RAD,
+        MAX_EYE_PITCH_RAD
+      );
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      dragging = false;
+      if (dom.hasPointerCapture(e.pointerId)) {
+        dom.releasePointerCapture(e.pointerId);
+      }
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      // Prevent wheel zoom so camera never leaves the seat or clips through windshield/roof
+      e.preventDefault();
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        targetYawRef.current = THREE.MathUtils.clamp(
+          targetYawRef.current + THREE.MathUtils.degToRad(14),
+          -MAX_EYE_YAW_RAD,
+          MAX_EYE_YAW_RAD
+        );
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        targetYawRef.current = THREE.MathUtils.clamp(
+          targetYawRef.current - THREE.MathUtils.degToRad(14),
+          -MAX_EYE_YAW_RAD,
+          MAX_EYE_YAW_RAD
+        );
+      } else if (e.key === "r" || e.key === "R") {
+        targetYawRef.current = 0;
+        targetPitchRef.current = -0.08;
+      }
+    };
+
+    dom.addEventListener("pointerdown", onPointerDown);
+    dom.addEventListener("pointermove", onPointerMove);
+    dom.addEventListener("pointerup", onPointerUp);
+    dom.addEventListener("pointercancel", onPointerUp);
+    dom.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      dom.removeEventListener("pointerdown", onPointerDown);
+      dom.removeEventListener("pointermove", onPointerMove);
+      dom.removeEventListener("pointerup", onPointerUp);
+      dom.removeEventListener("pointercancel", onPointerUp);
+      dom.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [gl, targetYawRef, targetPitchRef]);
+
+  useFrame((_, delta) => {
+    const step = reducedMotion ? 1 : Math.min(1, delta * 9.5);
+    currentYaw.current = THREE.MathUtils.lerp(currentYaw.current, targetYawRef.current, step);
+    currentPitch.current = THREE.MathUtils.lerp(currentPitch.current, targetPitchRef.current, step);
+
+    // Strictly lock camera position to seated eye point every frame — impossible to leave cabin!
+    camera.position.copy(eyePosRef.current);
+    camera.rotation.order = "YXZ";
+    camera.rotation.set(currentPitch.current, currentYaw.current, 0, "YXZ");
+
+    const deg = Math.round(THREE.MathUtils.radToDeg(currentYaw.current));
+    if (deg !== lastReportedDeg.current) {
+      lastReportedDeg.current = deg;
+      onYawDegreesChange(deg);
+    }
+  });
+
+  return null;
+}
+
+function ExteriorCameraRig({
+  preset,
+  reducedMotion,
+  controlsRef,
+}: {
+  preset: "cutaway-34" | "rear-trunk" | "top-plan" | "side-profile";
   reducedMotion: boolean;
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
 }) {
@@ -181,19 +330,23 @@ function CameraRig({
   const pullBack = useThree(({ size }) => Math.max(1, PRESET_ASPECT / (size.width / size.height)));
   const desiredPos = useRef(new THREE.Vector3(...EXTERIOR_CAMERA_PRESETS["cutaway-34"].pos));
   const desiredTarget = useRef(new THREE.Vector3(...EXTERIOR_CAMERA_PRESETS["cutaway-34"].target));
-  const desiredFov = useRef(34);
   const transitioning = useRef(false);
 
   useEffect(() => {
-    const framing = resolveCameraFraming(preset, anchors, pullBack);
-    desiredPos.current.copy(framing.pos);
-    desiredTarget.current.copy(framing.target);
-    desiredFov.current = framing.fov;
+    const cfg = EXTERIOR_CAMERA_PRESETS[preset];
+    const target = new THREE.Vector3(...cfg.target);
+    const pos = new THREE.Vector3(...cfg.pos)
+      .sub(target)
+      .multiplyScalar(pullBack)
+      .add(target);
+
+    desiredPos.current.copy(pos);
+    desiredTarget.current.copy(target);
 
     if (reducedMotion) {
       camera.position.copy(desiredPos.current);
       if (camera instanceof THREE.PerspectiveCamera) {
-        camera.fov = desiredFov.current;
+        camera.fov = 34;
         camera.updateProjectionMatrix();
       }
       if (controlsRef.current) {
@@ -204,14 +357,14 @@ function CameraRig({
     } else {
       transitioning.current = true;
     }
-  }, [preset, anchors, reducedMotion, camera, controlsRef, pullBack]);
+  }, [preset, reducedMotion, camera, controlsRef, pullBack]);
 
   useFrame((_, delta) => {
     if (!transitioning.current) return;
     const step = Math.min(1, delta * 5.6);
     camera.position.lerp(desiredPos.current, step);
     if (camera instanceof THREE.PerspectiveCamera) {
-      camera.fov = THREE.MathUtils.lerp(camera.fov, desiredFov.current, step);
+      camera.fov = THREE.MathUtils.lerp(camera.fov, 34, step);
       camera.updateProjectionMatrix();
     }
     if (controlsRef.current) {
@@ -278,6 +431,9 @@ export function VehicleStageCanvas({
   heightClassName = "h-[460px] sm:h-[540px]",
 }: VehicleStageCanvasProps) {
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
+  const povTargetYawRef = useRef<number>(0);
+  const povTargetPitchRef = useRef<number>(-0.08);
+  const [povYawDeg, setPovYawDeg] = useState<number>(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [lowPowerGpu, setLowPowerGpu] = useState(true);
@@ -288,6 +444,14 @@ export function VehicleStageCanvas({
 
   const handleAnchorsReady = useCallback((anchors: VehicleSeatAnchors) => {
     setSeatAnchors(anchors);
+  }, []);
+
+  const setPovGlanceDegrees = useCallback((deg: number) => {
+    povTargetYawRef.current = THREE.MathUtils.clamp(
+      THREE.MathUtils.degToRad(deg),
+      -MAX_EYE_YAW_RAD,
+      MAX_EYE_YAW_RAD
+    );
   }, []);
 
   useEffect(() => {
@@ -434,8 +598,13 @@ export function VehicleStageCanvas({
             inPov ? 0.8 : effectiveUltraFx && isShowroom ? 0.45 : 0.6,
           ]}
         />
-        {/* Soft cabin dome light when sitting inside Driver/Passenger POV */}
-        {inPov && <pointLight position={[0, 1.45, 0.2]} intensity={0.75} distance={4} color="#FFFBF4" />}
+        {/* Soft cabin dome & dashboard fill lights when sitting inside Driver/Passenger POV */}
+        {inPov && (
+          <>
+            <pointLight position={[0, 1.44, -0.15]} intensity={1.05} distance={4.5} color="#FFFBF4" />
+            <pointLight position={[0, 1.25, 0.7]} intensity={0.55} distance={4.0} color="#E8F4FA" />
+          </>
+        )}
 
         <directionalLight
           position={isGolden ? [8, 4.5, -7] : [5.5, 9, -4.5]}
@@ -526,6 +695,7 @@ export function VehicleStageCanvas({
                 occupantDisplayStyle={occupantDisplayStyle}
                 hiddenHeadSlot={hiddenHeadSlot}
                 viewMode={effectiveViewMode}
+                inPov={inPov}
                 paintHex={paintHex}
                 tailgateOpen={tailgateOpen}
                 reducedMotion={reducedMotion}
@@ -536,24 +706,35 @@ export function VehicleStageCanvas({
           </ModelErrorBoundary>
         )}
 
-        <OrbitControls
-          ref={controlsRef}
-          makeDefault
-          enablePan={false}
-          enableDamping
-          dampingFactor={0.075}
-          minDistance={inPov ? 0.15 : 2.8}
-          maxDistance={inPov ? 2.6 : 14}
-          minPolarAngle={0.14}
-          maxPolarAngle={Math.PI / 2 - 0.04}
-        />
-
-        <CameraRig
-          preset={cameraPreset}
-          anchors={seatAnchors}
-          reducedMotion={reducedMotion}
-          controlsRef={controlsRef}
-        />
+        {inPov ? (
+          <EyeLookPovController
+            preset={cameraPreset}
+            anchors={seatAnchors}
+            reducedMotion={reducedMotion}
+            targetYawRef={povTargetYawRef}
+            targetPitchRef={povTargetPitchRef}
+            onYawDegreesChange={setPovYawDeg}
+          />
+        ) : (
+          <>
+            <OrbitControls
+              ref={controlsRef}
+              makeDefault
+              enablePan={false}
+              enableDamping
+              dampingFactor={0.075}
+              minDistance={2.8}
+              maxDistance={14}
+              minPolarAngle={0.14}
+              maxPolarAngle={Math.PI / 2 - 0.04}
+            />
+            <ExteriorCameraRig
+              preset={cameraPreset as "cutaway-34" | "rear-trunk" | "top-plan" | "side-profile"}
+              reducedMotion={reducedMotion}
+              controlsRef={controlsRef}
+            />
+          </>
+        )}
 
         <IrlPostProcessing
           enableUltraFx={effectiveUltraFx}
@@ -575,22 +756,62 @@ export function VehicleStageCanvas({
       {/* Top-Left Interior POV Indicator Banner */}
       {povLabel && (
         <div className="pointer-events-none absolute left-3 top-3 border border-[#002C5F] bg-[#002C5F] px-3.5 py-1.5 text-xs font-semibold text-white">
-          {povLabel} &middot; Drag to look around cabin
+          {povLabel} &middot; Eye-Only Gaze Locked Inside Cabin
         </div>
       )}
 
-      {/* Bottom architectural HUD scale caption */}
-      <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 border border-[#D8D8D8] bg-[#FFFFFF]/95 px-3.5 py-2 text-xs text-[#333333]">
-        <span className="font-semibold text-[#002C5F]">{vehicle.name}</span>
-        <span className="tabular-nums">
-          L {vehicle.dimensionsMm.length} x W {vehicle.dimensionsMm.width} x H {vehicle.dimensionsMm.height} mm
-        </span>
-        {occupants.length > 0 && (
-          <span className="font-semibold tabular-nums text-[#002C5F]">
-            {occupants.length} Occupants ({occupantDisplayStyle === "silhouette" ? "Silhouette" : "Realistic"})
+      {/* Bottom-Center Eye-Only Left/Center/Right Glance Bar during Interior POV */}
+      {inPov && (
+        <div
+          className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center border border-[#D8D8D8] bg-[#FFFFFF]/95 text-xs"
+          onPointerDown={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            onClick={() => setPovGlanceDegrees(54)}
+            className="min-h-[36px] whitespace-nowrap px-3.5 font-semibold text-[#002C5F] transition-colors hover:bg-[#F6F3F2]"
+          >
+            &larr; Look Left
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setPovGlanceDegrees(0);
+              povTargetPitchRef.current = -0.08;
+            }}
+            className="min-h-[36px] whitespace-nowrap border-x border-[#D8D8D8] px-3.5 font-semibold tabular-nums text-[#000000] transition-colors hover:bg-[#F6F3F2]"
+            title="Reset gaze straight ahead"
+          >
+            {Math.abs(povYawDeg) <= 4
+              ? "Center (0°)"
+              : povYawDeg > 0
+                ? `Left ${povYawDeg}°`
+                : `Right ${Math.abs(povYawDeg)}°`}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPovGlanceDegrees(-54)}
+            className="min-h-[36px] whitespace-nowrap px-3.5 font-semibold text-[#002C5F] transition-colors hover:bg-[#F6F3F2]"
+          >
+            Look Right &rarr;
+          </button>
+        </div>
+      )}
+
+      {/* Bottom architectural HUD scale caption (exterior & cutaway views) */}
+      {!inPov && (
+        <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 border border-[#D8D8D8] bg-[#FFFFFF]/95 px-3.5 py-2 text-xs text-[#333333]">
+          <span className="font-semibold text-[#002C5F]">{vehicle.name}</span>
+          <span className="tabular-nums">
+            L {vehicle.dimensionsMm.length} x W {vehicle.dimensionsMm.width} x H {vehicle.dimensionsMm.height} mm
           </span>
-        )}
-      </div>
+          {occupants.length > 0 && (
+            <span className="font-semibold tabular-nums text-[#002C5F]">
+              {occupants.length} Occupants ({occupantDisplayStyle === "silhouette" ? "Silhouette" : "Realistic"})
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

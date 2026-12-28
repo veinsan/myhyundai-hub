@@ -26,6 +26,7 @@ interface HyundaiVehicle3DProps {
   occupantDisplayStyle?: OccupantDisplayStyle;
   hiddenHeadSlot?: SeatSlotId | null;
   viewMode: "cutaway" | "exterior";
+  inPov?: boolean;
   paintHex: string;
   tailgateOpen: boolean;
   reducedMotion: boolean;
@@ -181,6 +182,15 @@ function createRig(source: THREE.Group, vehicle: VehicleSpec, profile: Cabin3DPr
     }
   }
 
+  // When a vector-accurate Blender interior GLB is mounted, hide the coarse placeholder cockpit node
+  // so there is zero overlap or z-fighting while keeping the original car GLB 100% untouched.
+  if (profile.interiorModelUrl) {
+    const coarseCockpit = scene.getObjectByName("cabin_cockpit");
+    if (coarseCockpit) {
+      coarseCockpit.visible = false;
+    }
+  }
+
   const seatAnchors = extractSeatAnchors(scene, vehicle, profile);
   const materials = [...cache.values()];
   return {
@@ -238,6 +248,40 @@ function GroundShadow({ length, width }: { length: number; width: number }) {
   );
 }
 
+/** Model-specific Blender cockpit interior (dash, screens, wheel, console, door cards, pillars, roof trim). */
+function DetailedInterior3D({ url, isCutaway }: { url: string; isCutaway: boolean }) {
+  const { scene: source } = useGLTF(url, false, false);
+
+  const { scene, materials } = useMemo(() => {
+    const cloned = source.clone(true);
+    const cache = new Map<string, THREE.MeshStandardMaterial>();
+    cloned.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh)) return;
+      const orig = obj.material as THREE.MeshStandardMaterial;
+      let mat = cache.get(orig.name);
+      if (!mat) {
+        mat = orig.clone();
+        cache.set(orig.name, mat);
+      }
+      obj.material = mat;
+      obj.castShadow = true;
+      obj.receiveShadow = true;
+    });
+    return { scene: cloned, materials: [...cache.values()] };
+  }, [source]);
+
+  useEffect(() => () => materials.forEach((m) => m.dispose()), [materials]);
+
+  useEffect(() => {
+    const overhead = scene.getObjectByName("overhead_cutaway_hide");
+    if (overhead) {
+      overhead.visible = !isCutaway;
+    }
+  }, [scene, isCutaway]);
+
+  return <primitive object={scene} />;
+}
+
 export function HyundaiVehicle3D({
   vehicle,
   profile,
@@ -248,6 +292,7 @@ export function HyundaiVehicle3D({
   occupantDisplayStyle = "realistic",
   hiddenHeadSlot = null,
   viewMode,
+  inPov = false,
   paintHex,
   tailgateOpen,
   reducedMotion,
@@ -275,12 +320,17 @@ export function HyundaiVehicle3D({
       const ghost = isCutaway && !CUTAWAY_SOLID.has(name);
       mesh.visible = !(isCutaway && CUTAWAY_HIDDEN.has(name));
       mesh.castShadow = !isCutaway && name !== "glass";
-      material.opacity = ghost ? (GHOST_OPACITY_BY_NAME[name] ?? GHOST_OPACITY) : opacity;
+      if (inPov && name === "glass") {
+        // Keep windshield & side windows crystal clear from inside Driver/Passenger POV
+        material.opacity = 0.14;
+      } else {
+        material.opacity = ghost ? (GHOST_OPACITY_BY_NAME[name] ?? GHOST_OPACITY) : opacity;
+      }
       material.transparent = material.opacity < 1;
       material.depthWrite = !material.transparent;
       material.needsUpdate = true;
     }
-  }, [rig, isCutaway]);
+  }, [rig, isCutaway, inPov]);
 
   const folded = {
     row2: seatConfig === "row2-3-folded",
@@ -318,6 +368,11 @@ export function HyundaiVehicle3D({
   return (
     <group ref={rootRef}>
       <primitive object={rig.scene} />
+
+      {/* Vector-accurate model-specific Blender cockpit interior */}
+      {profile.interiorModelUrl && (
+        <DetailedInterior3D url={profile.interiorModelUrl} isCutaway={isCutaway} />
+      )}
 
       <GroundShadow length={L} width={vehicle.dimensionsMm.width / 1000} />
 

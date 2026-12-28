@@ -719,6 +719,11 @@ export function CabinSimulatorClient() {
                   );
                 })}
               </div>
+              {inPov && (
+                <p className="text-xs text-[#4A4A4A]">
+                  Eye-only POV locked in seat: drag left/right or press &larr; / &rarr; arrow keys (zoom disabled).
+                </p>
+              )}
             </div>
 
             {/* Row 3: HDRI Sky / Lighting Environment + Adaptive IRL FX Bar */}
