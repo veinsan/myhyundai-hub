@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { FAMILY_OCCUPANTS } from "@/data/familyOccupants";
 import {
   HYUNDAI_HERO_SLIDES,
   HYUNDAI_SHOWCASE_CARS,
@@ -395,11 +396,20 @@ export function HomeShowcaseClient() {
                 selectedCargoIds={
                   studioViewMode === "cutaway" ? ["stroller", "water-gallon", "suitcase-m"] : []
                 }
+                occupants={
+                  studioViewMode === "cutaway"
+                    ? FAMILY_OCCUPANTS.filter((o) =>
+                        ["ayah", "istri", "balita-isofix"].includes(o.id)
+                      )
+                    : FAMILY_OCCUPANTS.filter((o) => o.id === "ayah")
+                }
                 cargoCatalog={CARGO_ITEMS}
                 viewMode={studioViewMode}
                 paintHex={selectedPaint}
                 tailgateOpen={studioViewMode === "cutaway"}
                 cameraPreset="cutaway-34"
+                envPreset="showroom"
+                ultraFx={true}
                 turntable={studioViewMode === "exterior"}
                 heightClassName="h-[380px] sm:h-[460px]"
               />

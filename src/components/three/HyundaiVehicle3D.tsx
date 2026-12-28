@@ -3,7 +3,9 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import type { FamilyOccupantSpec } from "@/data/familyOccupants";
 import type { CargoItemSpec, SeatConfiguration, VehicleSpec } from "@/data/vehicles";
+import { FamilyOccupants3D } from "./FamilyOccupants3D";
 
 export interface PlacedCargoItem {
   item: CargoItemSpec;
@@ -17,6 +19,7 @@ interface HyundaiVehicle3DProps {
   seatConfig: SeatConfiguration;
   selectedCargoIds: string[];
   cargoCatalog: CargoItemSpec[];
+  occupants?: FamilyOccupantSpec[];
   viewMode: "cutaway" | "exterior";
   paintHex: string;
   tailgateOpen: boolean;
@@ -504,10 +507,17 @@ function SculptedSeatRow3D({
             <boxGeometry args={[singleW * 0.72, 0.08, cushionDepth * 0.78]} />
             <meshStandardMaterial color="#1C1F24" roughness={0.6} metalness={0.5} />
           </mesh>
-          {/* Main ergonomic cushion */}
+          {/* Main ergonomic cushion with leather/fabric sheen */}
           <mesh castShadow receiveShadow>
             <boxGeometry args={[singleW * 0.94, 0.12, cushionDepth]} />
-            <meshStandardMaterial color="#2A303A" roughness={0.72} metalness={0.06} />
+            <meshPhysicalMaterial
+              color="#2A303A"
+              roughness={0.68}
+              metalness={0.05}
+              sheen={0.6}
+              sheenRoughness={0.65}
+              sheenColor="#7A8494"
+            />
           </mesh>
           {/* Left & right thigh bolsters */}
           <mesh position={[-singleW * 0.44, 0.04, 0.02]}>
@@ -604,12 +614,15 @@ function CargoMesh3D({ placed }: { placed: PlacedCargoItem }) {
           <group key={`gal-${i}`} position={[xOff, 0, 0]}>
             <mesh geometry={gallonGeom} castShadow receiveShadow>
               <meshPhysicalMaterial
-                color={overflows ? "#B91C1C" : "#00AAD2"}
-                roughness={0.12}
-                metalness={0.05}
-                clearcoat={0.9}
-                transparent
-                opacity={0.82}
+                color={overflows ? "#B91C1C" : "#67D8F2"}
+                roughness={0.08}
+                metalness={0.0}
+                clearcoat={1}
+                transmission={overflows ? 0.25 : 0.78}
+                thickness={0.45}
+                ior={1.36}
+                attenuationColor={overflows ? "#991B1B" : "#008BB8"}
+                attenuationDistance={0.55}
               />
             </mesh>
             {/* Sealed blue neck cap */}
@@ -758,6 +771,7 @@ export function HyundaiVehicle3D({
   seatConfig,
   selectedCargoIds,
   cargoCatalog,
+  occupants = [],
   viewMode,
   paintHex,
   tailgateOpen,
@@ -949,6 +963,21 @@ export function HyundaiVehicle3D({
           width={cabinW - 0.22}
           isFolded={row3Folded}
           seatCount={2}
+          reducedMotion={reducedMotion}
+        />
+      )}
+
+      {/* Articulated 3D Indonesian Family Occupants seated in active rows */}
+      {occupants.length > 0 && (
+        <FamilyOccupants3D
+          occupants={occupants}
+          row1Z={row1Z}
+          row2Z={row2Z}
+          row3Z={row3Z}
+          floorY={floorY}
+          cabinW={cabinW}
+          hasRow3={profile.rows === 3 && !row3Folded}
+          flatFloor={profile.flatFloor}
           reducedMotion={reducedMotion}
         />
       )}
@@ -1161,18 +1190,31 @@ export function HyundaiVehicle3D({
 
         {/* === SIGNATURE FRONT FASCIA (-Z) === */}
         <group position={[0, 0, -L / 2]}>
-          {/* Gloss-Black Upper Visor Panel (Exact NEIRA / IONIQ 5 / Stargazer front mask) */}
+          {/* Gloss-Black Upper Visor Panel + Subsurface Polycarbonate Headlamp Lens Cover */}
           <mesh position={[0, noseCenterY + 0.06, 0.015]}>
             <boxGeometry args={[W - 0.18, 0.24, 0.05]} />
             <meshPhysicalMaterial
               color="#111317"
-              roughness={0.12}
-              metalness={0.3}
-              clearcoat={0.95}
+              roughness={0.1}
+              metalness={0.32}
+              clearcoat={1}
               transparent={isCutaway}
               opacity={isCutaway ? 0.25 : 1}
             />
           </mesh>
+          {!isCutaway && (
+            <mesh position={[0, noseCenterY + 0.06, -0.022]}>
+              <boxGeometry args={[W - 0.16, 0.25, 0.014]} />
+              <meshPhysicalMaterial
+                color="#EEF8FF"
+                roughness={0.04}
+                transmission={0.88}
+                thickness={0.08}
+                ior={1.58}
+                clearcoat={1}
+              />
+            </mesh>
+          )}
 
           {/* Signature LED DRL Bar */}
           {profile.bodyStyle === "suv-3row" && (
