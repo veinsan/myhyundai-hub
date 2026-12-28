@@ -11,6 +11,7 @@ A Next.js web prototype that extends the myHyundai ownership experience for PT H
 | TypeScript | Strict mode |
 | Tailwind CSS | v4 utility styling mapped to `DESIGN.md` tokens |
 | Three.js / R3F / Drei | Interactive 3D Cabin & Cargo Simulator (`@react-three/fiber` v9, `@react-three/drei` v10) |
+| Blender 5.3 | Source of the three simulator vehicles (`blender/` scripts export GLB files to `public/models/`) |
 | Recharts & Lucide React | 5-year TCO stacked bar charts and UI icons |
 | Vercel | Production and preview hosting |
 | Supabase | Optional Phase 2 PostgreSQL persistence (deferred unless owner confirms) |
@@ -49,6 +50,8 @@ src/
   lib/
     calculators/        # Pure functions for TCO, provincial taxes, HCFI installments, and trade-in ranges
     format.ts           # Rupiah and percentage formatters (tabular-nums friendly)
+blender/                # Vehicle model source: build_vehicles.py, one profile per car, editable .blend files
+public/models/          # Generated GLB files, never edited by hand
 skills/
   verify-data-and-ui/   # Project-local verification skill
 ```
@@ -61,6 +64,7 @@ skills/
 - Use the `@/` import alias mapped to `src/`.
 - Apply `tabular-nums` to all Rupiah figures, percentages, and comparison table columns.
 - Display explicit disclaimers on every simulated calculation, indicative trade-in range, and mock owner record.
+- Change 3D vehicles in `blender/*.py`, re-export, then run `npm run verify:models`. Keep node names (`tailgate`, `row2_back`, ...) and the `paint` material name, because `HyundaiVehicle3D.tsx` relies on them.
 - Ask the owner before writing code when a requirement, assumption, or scope boundary is ambiguous.
 
 ## Features

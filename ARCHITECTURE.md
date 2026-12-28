@@ -7,7 +7,7 @@ The requested candidate stack is Next.js, FastAPI, Vercel, and Supabase. For a s
 | Area | Choice | Phase / Status | Rationale |
 | --- | --- | --- | --- |
 | Frontend and BFF | Next.js (App Router), React, TypeScript (strict), Tailwind CSS | Active (MVP) | Builds all four interactive simulator modules, responsive charts, and lightweight Route Handlers in one codebase with fast iteration. |
-| 3D Simulation | Three.js, React Three Fiber (`@react-three/fiber`), `@react-three/drei` | Active (MVP) | Powers millimeter-scaled procedural 3D cabin cutaway, animated seat folding, and physical cargo packing for curated Hyundai Indonesia models without heavy external asset files. |
+| 3D Simulation | Three.js, React Three Fiber (`@react-three/fiber`), `@react-three/drei` | Active (MVP) | Powers the to-scale 3D cabin cutaway, animated seat folding, and physical cargo packing for curated Hyundai Indonesia models. Vehicles are original Blender models served from `public/models/` as texture-free GLB files (about 3.5 MB each, loaded only when selected). |
 | Charts and Icons | Recharts and Lucide React | Active (MVP) | Renders 5-year TCO stacked bar charts and clean UI icons. |
 | Hosting | Vercel | Active (MVP) | Zero-config deployment for Next.js with instant preview URLs and a stable production URL for QR codes in the competition paper. |
 | Database | Supabase (PostgreSQL) | Optional / Phase 2 (awaiting owner confirmation) | Not required for client-side simulators. Enable only if the team wants persistent demo warranty tickets, trade-in leads, or survey responses without managing a custom database. |
@@ -22,7 +22,7 @@ The MVP runs as a self-contained Next.js App Router web application deployed on 
 User Browser (Desktop / Mobile)
   -> Next.js App Router (Vercel)
        |-- Header & 4-Module Navigation Shell
-       |-- Module 1: 3D Cabin & Cargo Simulator (Three.js / R3F Procedural 3D + Packing State)
+       |-- Module 1: 3D Cabin & Cargo Simulator (Three.js / R3F + Blender-built GLB models + Packing State)
        |-- Module 2: Regional TCO & Tax Calculator (Pure TS Formulas + Charts)
        |-- Module 3: Trade-In Estimator & Bluelink Battery Passport (Rules + QR View)
        |-- Module 4: After-Sales Trust Hub (Claim Tracker, 500-SKU Parts Search, Order Tracker)
@@ -36,6 +36,7 @@ User Browser (Desktop / Mobile)
 - **Single source of truth for competition data (`src/data/`):** Vehicle OTR prices, provincial PKB/BBNKB/opsen rates (Jakarta, West Java, East Java, Yogyakarta, Central Java, South Sulawesi), electricity vs fuel unit prices, sample 500-SKU parts categories, and mock Bluelink battery module arrays live in typed `.ts` files with inline source citations.
 - **Pure calculation layer (`src/lib/calculators/`):** All tax, five-year TCO, Fleet TCO per km, HCFI installment, and trade-in estimation formulas are pure functions separated from React components so they can be verified against spreadsheet calculations.
 - **No external API dependency for demo reliability:** Because the app may be opened by judges via QR code or demonstrated live on venue Wi-Fi, all four MVP modules must work completely offline/client-side after initial page load.
+- **3D vehicle pipeline (`blender/` to `public/models/`):** `blender/build_vehicles.py` models each car in Blender from the measured profiles in `neira.py`, `ioniq5.py`, and `stargazer.py`, saves an editable `.blend`, and exports a quantized GLB. `HyundaiVehicle3D.tsx` loads that file through `cabin3D.modelUrl` and animates it by node name (`tailgate`, `row2_back`, `row2_base`, `row3_back`, `row3_base`) and material name (`paint`). Models carry no textures and need no Draco or Meshopt decoder, because the site CSP blocks `blob:` fetches and the demo must not depend on a CDN. `npm run verify:models` checks dimensions, node names, and file size.
 - **Optional Supabase boundary (`src/lib/supabase.ts`):** If the owner approves optional persistence for demo claim submissions or quote requests, database access goes exclusively through Next.js Route Handlers (`src/app/api/`) using server-side environment variables.
 
 ## Implementation Plan

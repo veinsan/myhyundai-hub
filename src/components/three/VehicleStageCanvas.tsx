@@ -1,8 +1,8 @@
 "use client";
 
-import { ContactShadows, Environment, Lightformer, OrbitControls } from "@react-three/drei";
+import { Environment, Lightformer, OrbitControls, useProgress } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { CargoItemSpec, SeatConfiguration, VehicleSpec } from "@/data/vehicles";
@@ -11,11 +11,14 @@ import { HyundaiVehicle3D } from "./HyundaiVehicle3D";
 export type CameraPreset = "cutaway-34" | "rear-trunk" | "top-plan" | "side-profile";
 
 const CAMERA_PRESETS: Record<CameraPreset, { pos: [number, number, number]; target: [number, number, number] }> = {
-  "cutaway-34": { pos: [4.1, 2.0, -3.95], target: [0, 0.72, 0.05] },
-  "rear-trunk": { pos: [0.55, 1.55, 4.85], target: [0, 0.75, 0.8] },
-  "top-plan": { pos: [0.01, 6.2, 0.35], target: [0, 0.4, 0.1] },
-  "side-profile": { pos: [5.4, 1.18, 0.05], target: [0, 0.78, 0.05] },
+  "cutaway-34": { pos: [4.6, 2.15, -4.45], target: [0, 0.74, 0.05] },
+  "rear-trunk": { pos: [0.75, 1.95, 6.1], target: [0, 0.95, 0.8] },
+  "top-plan": { pos: [0.01, 8.6, 0.35], target: [0, 0.4, 0.1] },
+  "side-profile": { pos: [7.6, 1.3, 0.05], target: [0, 0.82, 0.05] },
 };
+
+/** Presets are framed for this canvas ratio; narrower canvases pull the camera back. */
+const PRESET_ASPECT = 1.36;
 
 function CameraRig({
   preset,
@@ -27,6 +30,7 @@ function CameraRig({
   controlsRef: React.RefObject<OrbitControlsImpl | null>;
 }) {
   const { camera } = useThree();
+  const pullBack = useThree(({ size }) => Math.max(1, PRESET_ASPECT / (size.width / size.height)));
   const desiredPos = useRef(new THREE.Vector3(...CAMERA_PRESETS[preset].pos));
   const desiredTarget = useRef(new THREE.Vector3(...CAMERA_PRESETS[preset].target));
   const transitioning = useRef(false);
@@ -35,6 +39,7 @@ function CameraRig({
     const cfg = CAMERA_PRESETS[preset];
     desiredPos.current.set(...cfg.pos);
     desiredTarget.current.set(...cfg.target);
+    desiredPos.current.sub(desiredTarget.current).multiplyScalar(pullBack).add(desiredTarget.current);
     if (reducedMotion) {
       camera.position.copy(desiredPos.current);
       if (controlsRef.current) {
@@ -45,7 +50,7 @@ function CameraRig({
     } else {
       transitioning.current = true;
     }
-  }, [preset, reducedMotion, camera, controlsRef]);
+  }, [preset, reducedMotion, camera, controlsRef, pullBack]);
 
   useFrame((_, delta) => {
     if (!transitioning.current) return;
@@ -61,6 +66,23 @@ function CameraRig({
   });
 
   return null;
+}
+
+/** Keeps the page usable when a model file cannot be fetched or parsed. */
+class ModelErrorBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
 }
 
 export interface VehicleStageCanvasProps {
@@ -91,6 +113,9 @@ export function VehicleStageCanvas({
   const controlsRef = useRef<OrbitControlsImpl | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
+  const [failedVehicleId, setFailedVehicleId] = useState<string | null>(null);
+  const loading = useProgress((state) => state.active);
+  const failed = failedVehicleId === vehicle.id;
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -125,7 +150,7 @@ export function VehicleStageCanvas({
         }}
       >
         <color attach="background" args={["#ECEAE6"]} />
-        <fog attach="fog" args={["#ECEAE6", 12, 26]} />
+        <fog attach="fog" args={["#ECEAE6", 16, 32]} />
 
         {/* Automotive Showroom Studio HDR Reflections (100% offline procedural Lightformers) */}
         <Environment resolution={256} frames={1}>
@@ -204,39 +229,46 @@ export function VehicleStageCanvas({
           <gridHelper args={[6.4, 16, "#B7B7B7", "#DFDBD6"]} position={[0, 0.004, 0]} />
         )}
 
-        <HyundaiVehicle3D
-          vehicle={vehicle}
-          seatConfig={seatConfig}
-          selectedCargoIds={selectedCargoIds}
-          cargoCatalog={cargoCatalog}
-          viewMode={viewMode}
-          paintHex={paintHex}
-          tailgateOpen={tailgateOpen}
-          reducedMotion={reducedMotion}
-          turntable={turntable}
-        />
-
-        <ContactShadows
-          position={[0, 0.006, 0]}
-          opacity={0.48}
-          scale={8.5}
-          blur={1.6}
-          far={3.2}
-          color="#141414"
-        />
+        {vehicle.cabin3D && (
+          <ModelErrorBoundary key={vehicle.id} onError={() => setFailedVehicleId(vehicle.id)}>
+            <Suspense fallback={null}>
+              <HyundaiVehicle3D
+                vehicle={vehicle}
+                profile={vehicle.cabin3D}
+                seatConfig={seatConfig}
+                selectedCargoIds={selectedCargoIds}
+                cargoCatalog={cargoCatalog}
+                viewMode={viewMode}
+                paintHex={paintHex}
+                tailgateOpen={tailgateOpen}
+                reducedMotion={reducedMotion}
+                turntable={turntable}
+              />
+            </Suspense>
+          </ModelErrorBoundary>
+        )}
 
         <OrbitControls
           ref={controlsRef}
           makeDefault
           enablePan={false}
           minDistance={2.8}
-          maxDistance={9.2}
+          maxDistance={14}
           minPolarAngle={0.14}
           maxPolarAngle={Math.PI / 2 - 0.04}
         />
 
         <CameraRig preset={cameraPreset} reducedMotion={reducedMotion} controlsRef={controlsRef} />
       </Canvas>
+
+      {(loading || failed) && (
+        <div
+          role="status"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border border-[#D8D8D8] bg-[#FFFFFF] px-4 py-2 text-sm text-[#444444]"
+        >
+          {failed ? "The 3D model could not be loaded. Refresh the page to try again." : "Loading 3D model..."}
+        </div>
+      )}
 
       {/* Bottom architectural HUD scale caption */}
       <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 border border-[#D8D8D8] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#444444]">

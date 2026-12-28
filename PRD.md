@@ -79,7 +79,7 @@ Provide a public, no-login web prototype that extends the existing myHyundai web
 
 - **In scope (MVP for 4 January 2027 submission):**
   - Landing overview structured around Hyundai Indonesia's visual identity (`hyundai.com/id/id`) and the four-stage ownership journey, featuring a selective 4-model showcase and live 3D vehicle preview.
-  - Module 1: Interactive 3D Cabin and Cargo Simulator (Three.js / React Three Fiber procedural architectural 3D models for curated Hyundai Indonesia vehicles: Hyundai NEIRA EV, Hyundai IONIQ 5, and Hyundai STARGAZER Cartenz).
+  - Module 1: Interactive 3D Cabin and Cargo Simulator (Three.js / React Three Fiber with original, to-scale Blender models for curated Hyundai Indonesia vehicles: Hyundai NEIRA EV, Hyundai IONIQ 5, and Hyundai STARGAZER Cartenz).
   - Module 2: 5-Year Regional TCO and Tax Calculator (Retail and Fleet/B2G modes) with interactive charts.
   - Module 3: Indicative Trade-In Estimator and interactive Bluelink Battery and Service Health Passport preview.
   - Module 4: Interactive After-Sales Trust Hub (Warranty Claim Tracker, searchable 24-Hour Parts Checker sample, and Order Tracker).
@@ -89,8 +89,8 @@ Provide a public, no-login web prototype that extends the existing myHyundai web
   - Live API connections to Hyundai Dealer Management Systems (DMS), Parts Center Cikarang ERP, Hyundai Bluelink vehicle telemetry servers, or HCFI credit scoring engines.
   - Real payment processing, binding vehicle booking, or real-time VIN lookup.
   - Python FastAPI backend service and machine learning battery degradation inference (deferred until live telemetry or database workflows are required).
-  - Heavy photogrammetry or proprietary OEM CAD asset pipelines (replaced with lightweight procedural millimeter-scaled 3D WebGL geometry).
+  - Heavy photogrammetry or proprietary OEM CAD asset pipelines (replaced with original Blender models built to published dimensions, exported as lightweight GLB files).
 - **Optional (Pending owner confirmation):**
   - Supabase persistence for saving demo warranty claim submissions or anonymous feedback entries.
   - Bilingual English and Indonesian (`en` / `id`) UI toggle.
-- **Changes:** 2026-12-28: Upgraded Module 1 from 2D/SVG to an interactive procedural 3D Cabin & Cargo Simulator (Three.js / React Three Fiber) across three curated Hyundai Indonesia models (NEIRA EV, IONIQ 5, STARGAZER Cartenz), paired with a selective Hyundai Indonesia landing refinement.
+- **Changes:** 2026-12-28: Upgraded Module 1 from 2D/SVG to an interactive procedural 3D Cabin & Cargo Simulator (Three.js / React Three Fiber) across three curated Hyundai Indonesia models (NEIRA EV, IONIQ 5, STARGAZER Cartenz), paired with a selective Hyundai Indonesia landing refinement. 2026-12-28: Replaced the procedural vehicle geometry with original Blender-built models (`blender/`, exported to `public/models/`).

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
-import { computeCargoPlacement } from "@/components/three/HyundaiVehicle3D";
+import { computeCargoPlacement } from "@/components/three/cargoPlacement";
 import type { CameraPreset } from "@/components/three/VehicleStageCanvas";
 import { DisclaimerBar } from "@/components/ui/DisclaimerBar";
 import {
