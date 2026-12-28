@@ -7,11 +7,12 @@ The requested candidate stack is Next.js, FastAPI, Vercel, and Supabase. For a s
 | Area | Choice | Phase / Status | Rationale |
 | --- | --- | --- | --- |
 | Frontend and BFF | Next.js (App Router), React, TypeScript (strict), Tailwind CSS | Active (MVP) | Builds all four interactive simulator modules, responsive charts, and lightweight Route Handlers in one codebase with fast iteration. |
-| Charts and Icons | Recharts (or Chart.js) and Lucide React | Proposed (MVP, awaiting owner confirmation) | Renders 5-year TCO stacked bar charts and clean UI icons without custom canvas tooling. |
+| 3D Simulation | Three.js, React Three Fiber (`@react-three/fiber`), `@react-three/drei` | Active (MVP) | Powers millimeter-scaled procedural 3D cabin cutaway, animated seat folding, and physical cargo packing for curated Hyundai Indonesia models without heavy external asset files. |
+| Charts and Icons | Recharts and Lucide React | Active (MVP) | Renders 5-year TCO stacked bar charts and clean UI icons. |
 | Hosting | Vercel | Active (MVP) | Zero-config deployment for Next.js with instant preview URLs and a stable production URL for QR codes in the competition paper. |
 | Database | Supabase (PostgreSQL) | Optional / Phase 2 (awaiting owner confirmation) | Not required for client-side simulators. Enable only if the team wants persistent demo warranty tickets, trade-in leads, or survey responses without managing a custom database. |
 | Backend Service | FastAPI (Python) | Deferred (Post-MVP) | Deterministic tax, TCO, installment, and trade-in calculations execute instantly in TypeScript with zero network latency and zero extra hosting overhead. Deferred until production ML battery degradation models or external ERP/DMS integrations are required. |
-| Package Manager | pnpm or npm | Pending owner confirmation | Used for dependency installation and running Next.js build and lint scripts. |
+| Package Manager | npm | Active (MVP) | Used for dependency installation and running Next.js build, typecheck, and calculator verification scripts. |
 
 ## System Structure
 
@@ -21,7 +22,7 @@ The MVP runs as a self-contained Next.js App Router web application deployed on 
 User Browser (Desktop / Mobile)
   -> Next.js App Router (Vercel)
        |-- Header & 4-Module Navigation Shell
-       |-- Module 1: Cabin & Cargo Simulator (SVG Interactive Layout + State)
+       |-- Module 1: 3D Cabin & Cargo Simulator (Three.js / R3F Procedural 3D + Packing State)
        |-- Module 2: Regional TCO & Tax Calculator (Pure TS Formulas + Charts)
        |-- Module 3: Trade-In Estimator & Bluelink Battery Passport (Rules + QR View)
        |-- Module 4: After-Sales Trust Hub (Claim Tracker, 500-SKU Parts Search, Order Tracker)

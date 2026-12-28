@@ -6,16 +6,16 @@ A Next.js web prototype that extends the myHyundai ownership experience for PT H
 
 | Tool | Version or role |
 | --- | --- |
-| Next.js | App Router (planned on initialization) |
-| React | Client and server UI components (planned) |
+| Next.js | 16.5.3 (App Router) |
+| React | 19.3.1 |
 | TypeScript | Strict mode |
-| Tailwind CSS | Utility styling mapped to `DESIGN.md` tokens |
-| Recharts (or Chart.js) | Proposed for 5-year TCO charts (awaiting owner confirmation) |
-| Lucide React | Proposed for UI icons (awaiting owner confirmation) |
+| Tailwind CSS | v4 utility styling mapped to `DESIGN.md` tokens |
+| Three.js / R3F / Drei | Interactive 3D Cabin & Cargo Simulator (`@react-three/fiber` v9, `@react-three/drei` v10) |
+| Recharts & Lucide React | 5-year TCO stacked bar charts and UI icons |
 | Vercel | Production and preview hosting |
 | Supabase | Optional Phase 2 PostgreSQL persistence (deferred unless owner confirms) |
 | FastAPI | Deferred post-MVP (not used in Phase 1) |
-| Package manager | Pending owner confirmation (`pnpm` or `npm`) |
+| Package manager | `npm` |
 
 ## Design System
 
@@ -68,10 +68,11 @@ skills/
 All application features are planned and tracked in `TODO.md` (`M-01` through `M-10`). Documentation setup is complete:
 
 - [x] Core project documentation (`PRD.md`, `DESIGN.md`, `ARCHITECTURE.md`, `CLAUDE.md`, `AGENTS.md`, `WORKFLOW.md`, `TODO.md`, `README.md`, and `skills/verify-data-and-ui/SKILL.md`).
-- [ ] Module 1: Hyundai Neira Cabin and Cargo Simulator (`M-03`).
-- [ ] Module 2: 5-Year Regional TCO and Tax Calculator for Retail and Fleet/B2G modes (`M-04`).
-- [ ] Module 3: Trade-In Estimator and Bluelink Battery and Service Health Passport (`M-05`).
-- [ ] Module 4: After-Sales Trust Hub with Warranty Claim Tracker, 24-Hour Parts Checker, and Order Tracker (`M-06`).
+- [x] Selective Hyundai Indonesia landing refinement (`/`).
+- [x] Module 1: Interactive 3D Cabin and Cargo Simulator for NEIRA EV, IONIQ 5, and STARGAZER Cartenz (`/cabin`, `M-03`).
+- [x] Module 2: 5-Year Regional TCO and Tax Calculator for Retail and Fleet/B2G modes (`/tco`, `M-04`).
+- [x] Module 3: Trade-In Estimator and Bluelink Battery and Service Health Passport (`/resale`, `M-05`).
+- [x] Module 4: After-Sales Trust Hub with Warranty Claim Tracker, 24-Hour Parts Checker, and Order Tracker (`/service`, `M-06`).
 - [ ] Vercel deployment with public demo URL (`M-09`).
 
 ## Do Not

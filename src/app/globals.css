@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #002c5f;
+  --color-primary-hover: #063162;
+  --color-accent: #00aad2;
+  --color-surface: #ffffff;
+  --color-surface-warm: #f6f3f2;
+  --color-surface-muted: #f2f2f2;
+  --color-surface-dark: #1c1b1b;
+  --color-text-primary: #000000;
+  --color-text-secondary: #444444;
+  --color-text-muted: #666666;
+  --color-text-subtle: #595959;
+  --color-on-primary: #ffffff;
+  --color-border: #d8d8d8;
+  --color-border-strong: #b7b7b7;
+  --color-status-success: #15803d;
+  --color-status-warning: #b45309;
+  --color-status-danger: #b91c1c;
+
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+}
+
+@theme inline {
+  --color-hyundai-blue: var(--color-primary);
+  --color-hyundai-blue-hover: var(--color-primary-hover);
+  --color-hyundai-cyan: var(--color-accent);
+  --color-hyundai-surface: var(--color-surface);
+  --color-hyundai-sand: var(--color-surface-warm);
+  --color-hyundai-muted: var(--color-surface-muted);
+  --color-hyundai-dark: var(--color-surface-dark);
+  --color-hyundai-ink: var(--color-text-primary);
+  --color-hyundai-secondary: var(--color-text-secondary);
+  --color-hyundai-text-muted: var(--color-text-muted);
+  --color-hyundai-subtle: var(--color-text-subtle);
+  --color-hyundai-border: var(--color-border);
+  --color-hyundai-border-strong: var(--color-border-strong);
+  --color-status-success: var(--color-status-success);
+  --color-status-warning: var(--color-status-warning);
+  --color-status-danger: var(--color-status-danger);
+  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+html {
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom crisp range slider matching DESIGN.md (4px thumb) */
+input[type="range"].hyundai-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 0px;
+  cursor: pointer;
+}
+
+input[type="range"].hyundai-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+input[type="range"].hyundai-slider::-webkit-slider-thumb:hover {
+  background: var(--color-primary-hover);
+}
+
+input[type="range"].hyundai-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--color-primary);
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}

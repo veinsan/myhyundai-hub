@@ -28,8 +28,18 @@ A screenshot and live Vercel demo URL are not yet available. They will be added 
 
 ## Installation and Setup
 
-Application source code has not been scaffolded yet. Setup commands will be added once task `M-01` initializes the Next.js project in `/home/rian/Projects/myhyundai-hub`.
+Run locally in `/home/rian/Projects/myhyundai-hub` with Node.js 20+ and `npm`:
 
-1. Confirm pending stack choices (`pnpm` or `npm`, chart library, and optional Supabase persistence) listed in `ARCHITECTURE.md` and `TODO.md`.
-2. Initialize the Next.js application in `/home/rian/Projects/myhyundai-hub` following `ARCHITECTURE.md` and `DESIGN.md`.
-3. Install dependencies, run the local development server on `http://localhost:3000`, and verify the production build before deploying to Vercel.
+```bash
+npm install
+npm run verify:calc
+npm run dev
+```
+
+Open `http://localhost:3000` to explore the selective Hyundai Indonesia landing overview (`/`), 3D Cabin and Cargo Simulator (`/cabin`), 5-Year Regional TCO and Tax Calculator (`/tco`), Trade-In Estimator and Bluelink Battery Health Passport (`/resale`), and After-Sales Trust Hub (`/service`).
+
+To verify production readiness before deploying to Vercel:
+
+```bash
+npm run typecheck && npm run verify:calc && npm run build
+```
