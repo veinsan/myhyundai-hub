@@ -15,6 +15,11 @@ import * as THREE from "three";
 import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
 import type { FamilyOccupantSpec, SeatSlotId } from "@/data/familyOccupants";
 import type { CargoItemSpec, SeatConfiguration, VehicleSpec } from "@/data/vehicles";
+import {
+  CabinCausticsOverlay,
+  CabinVolumetricSunbeams,
+  InteriorPlanarMirror,
+} from "./CabinAtmosphereFx";
 import type { OccupantDisplayStyle, VehicleSeatAnchors } from "./FamilyOccupants3D";
 import { HyundaiVehicle3D } from "./HyundaiVehicle3D";
 import {
@@ -610,18 +615,18 @@ export function VehicleStageCanvas({
         )}
 
         <directionalLight
-          position={isGolden ? [8, 4.5, -7] : [5.5, 9, -4.5]}
-          intensity={isGolden ? 2.15 : 1.65}
+          position={isGolden ? [8, 4.5, -7] : inPov ? [2.8, 5.2, -3.2] : [5.5, 9, -4.5]}
+          intensity={isGolden ? 2.15 : inPov ? 2.0 : 1.65}
           color={isGolden ? "#FFD7A8" : "#FFFFFF"}
           castShadow
           shadow-mapSize={effectiveUltraFx ? [2048, 2048] : [1024, 1024]}
-          shadow-camera-near={1}
-          shadow-camera-far={26}
-          shadow-camera-left={-5}
-          shadow-camera-right={5}
-          shadow-camera-top={5}
-          shadow-camera-bottom={-5}
-          shadow-bias={-0.0004}
+          shadow-camera-near={0.5}
+          shadow-camera-far={inPov ? 14 : 26}
+          shadow-camera-left={inPov ? -1.6 : -5}
+          shadow-camera-right={inPov ? 1.6 : 5}
+          shadow-camera-top={inPov ? 1.6 : 5}
+          shadow-camera-bottom={inPov ? -1.6 : -5}
+          shadow-bias={inPov ? -0.00025 : -0.0004}
         />
         <directionalLight position={[-5, 5, 5]} intensity={0.55} color="#DCEEF8" />
 
@@ -683,6 +688,22 @@ export function VehicleStageCanvas({
           envPreset={envPreset}
           visible={effectiveUltraFx && !inPov}
           reducedMotion={reducedMotion}
+        />
+
+        {/* Cabin-Scale Photorealistic POV Atmosphere: Glass Caustics, Vision Roof Volumetric Sunbeams & Planar Rearview Mirror */}
+        <CabinCausticsOverlay
+          visible={inPov}
+          envPreset={envPreset}
+          reducedMotion={reducedMotion}
+        />
+        <CabinVolumetricSunbeams
+          visible={effectiveUltraFx && inPov}
+          envPreset={envPreset}
+          reducedMotion={reducedMotion}
+        />
+        <InteriorPlanarMirror
+          visible={effectiveUltraFx && inPov && vehicle.id === "ioniq5"}
+          mirrorPos={[0, 1.395, -0.611]}
         />
 
         {vehicle.cabin3D && (

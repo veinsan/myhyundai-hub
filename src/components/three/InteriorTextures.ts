@@ -12,8 +12,14 @@ export interface InteriorTextureBundle {
   qiUsbPanel: THREE.CanvasTexture;
   v2lOutlet: THREE.CanvasTexture;
   visionRoofSky: THREE.CanvasTexture;
-  leatherBump: THREE.CanvasTexture;
-  perforatedBump: THREE.CanvasTexture;
+  leatherNormal: THREE.CanvasTexture;
+  leatherRoughness: THREE.CanvasTexture;
+  perforatedNormal: THREE.CanvasTexture;
+  perforatedRoughness: THREE.CanvasTexture;
+  brushedMetalNormal: THREE.CanvasTexture;
+  brushedMetalRoughness: THREE.CanvasTexture;
+  headlinerNormal: THREE.CanvasTexture;
+  carpetNormal: THREE.CanvasTexture;
   pixelTrim: THREE.CanvasTexture;
   pedalStripe: THREE.CanvasTexture;
   dispose: () => void;
@@ -502,20 +508,24 @@ function buildSteeringPodCanvas(side: "left" | "right"): HTMLCanvasElement {
   return canvas;
 }
 
-/** Organic fine automotive leatherette micro-grain bump map (kills flat cartoon plastic instantly!). */
-function buildLeatherGrainBump(): HTMLCanvasElement {
-  const [canvas, ctx] = makeCanvas(256, 256);
-  const img = ctx.createImageData(256, 256);
-  // Deterministic hash noise for smooth leather pebble cells
-  for (let y = 0; y < 256; y++) {
-    for (let x = 0; x < 256; x++) {
-      const n1 = Math.sin(x * 0.42 + Math.cos(y * 0.37) * 2.1) * Math.cos(y * 0.45 + Math.sin(x * 0.31) * 1.9);
-      const n2 = Math.sin((x + y) * 0.85) * 0.35;
-      const v = Math.max(0, Math.min(255, Math.floor(128 + (n1 * 0.65 + n2 * 0.35) * 48)));
-      const idx = (y * 256 + x) * 4;
-      img.data[idx] = v;
-      img.data[idx + 1] = v;
-      img.data[idx + 2] = v;
+/** Converts a grayscale height array [0..1] into a crisp Tangent-Space RGB Normal Map via Sobel gradients. */
+function heightToNormalCanvas(height: Float32Array, size: number, strength: number): HTMLCanvasElement {
+  const [canvas, ctx] = makeCanvas(size, size);
+  const img = ctx.createImageData(size, size);
+  const at = (x: number, y: number) => height[((y + size) % size) * size + ((x + size) % size)];
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const tl = at(x - 1, y - 1), tc = at(x, y - 1), tr = at(x + 1, y - 1);
+      const ml = at(x - 1, y), mr = at(x + 1, y);
+      const bl = at(x - 1, y + 1), bc = at(x, y + 1), br = at(x + 1, y + 1);
+      const dx = (tr + 2 * mr + br - (tl + 2 * ml + bl)) * strength;
+      const dy = (bl + 2 * bc + br - (tl + 2 * tc + tr)) * strength;
+      const dz = 1.0;
+      const invLen = 1.0 / Math.hypot(dx, dy, dz);
+      const idx = (y * size + x) * 4;
+      img.data[idx] = Math.round((-dx * invLen * 0.5 + 0.5) * 255);
+      img.data[idx + 1] = Math.round((-dy * invLen * 0.5 + 0.5) * 255);
+      img.data[idx + 2] = Math.round((dz * invLen * 0.5 + 0.5) * 255);
       img.data[idx + 3] = 255;
     }
   }
@@ -523,22 +533,121 @@ function buildLeatherGrainBump(): HTMLCanvasElement {
   return canvas;
 }
 
-/** Perforated Nappa automotive seat leather bump map (for seats & steering grips). */
-function buildPerforatedLeatherBump(): HTMLCanvasElement {
-  const [canvas, ctx] = makeCanvas(256, 256);
-  ctx.fillStyle = "#9A9A9A";
-  ctx.fillRect(0, 0, 256, 256);
-  ctx.fillStyle = "#2E2E2E";
-  const step = 12;
-  for (let y = 6; y < 256; y += step) {
-    for (let x = 6; x < 256; x += step) {
-      const ox = (Math.floor(y / step) % 2) * (step / 2);
-      ctx.beginPath();
-      ctx.arc((x + ox) % 256, y, 2.2, 0, Math.PI * 2);
-      ctx.fill();
+/** Generates a matched grayscale Roughness Map canvas from a height/variation array. */
+function heightToRoughnessCanvas(height: Float32Array, size: number, baseRough: number, spread: number): HTMLCanvasElement {
+  const [canvas, ctx] = makeCanvas(size, size);
+  const img = ctx.createImageData(size, size);
+  for (let i = 0; i < size * size; i++) {
+    // Valleys are slightly more matte, pebble peaks catch soft specular sheen
+    const r = Math.max(0.08, Math.min(0.98, baseRough + (0.5 - height[i]) * spread));
+    const v = Math.round(r * 255);
+    const idx = i * 4;
+    img.data[idx] = v;
+    img.data[idx + 1] = v;
+    img.data[idx + 2] = v;
+    img.data[idx + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  return canvas;
+}
+
+/** Photorealistic fine automotive leatherette pebble grain (Normal + Roughness pair). */
+function buildLeatherPbrMaps(): { normal: HTMLCanvasElement; roughness: HTMLCanvasElement } {
+  const size = 256;
+  const h = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      // Multi-octave organic leather pebble cells + fine pore micro-texture
+      const u = (x / size) * Math.PI * 2;
+      const v = (y / size) * Math.PI * 2;
+      const c1 = Math.sin(u * 14 + Math.cos(v * 11) * 1.8) * Math.cos(v * 15 + Math.sin(u * 12) * 1.7);
+      const c2 = Math.sin(u * 29 - v * 23 + Math.sin(u * 17) * 1.2) * 0.42;
+      const c3 = Math.cos((u * 47 + v * 53)) * 0.18;
+      // Smooth rounded pebble dome profile
+      const raw = 0.5 + (c1 * 0.55 + c2 * 0.30 + c3 * 0.15) * 0.48;
+      h[y * size + x] = Math.max(0, Math.min(1, raw));
     }
   }
-  return canvas;
+  return {
+    normal: heightToNormalCanvas(h, size, 1.35),
+    roughness: heightToRoughnessCanvas(h, size, 0.56, 0.24),
+  };
+}
+
+/** Photorealistic Perforated Nappa Leather (steering wheel rim, armrests & car seats: Normal + Roughness). */
+function buildPerforatedLeatherPbrMaps(): { normal: HTMLCanvasElement; roughness: HTMLCanvasElement } {
+  const size = 256;
+  const h = new Float32Array(size * size);
+  const step = 12;
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = (x / size) * Math.PI * 2;
+      const v = (y / size) * Math.PI * 2;
+      const grain = 0.78 + Math.sin(u * 18 + Math.cos(v * 16)) * 0.08;
+      // Staggered hexagonal automotive leather perforation pinholes
+      const row = Math.floor(y / step);
+      const ox = (row % 2) * (step * 0.5);
+      const cx = (Math.floor((x - ox) / step) + 0.5) * step + ox;
+      const cy = (row + 0.5) * step;
+      const dist = Math.hypot(((x - cx + size + step) % size) - step, y - cy);
+      // Clean circular dimple hole
+      const hole = dist < 2.6 ? 0.08 + (dist / 2.6) * 0.22 : dist < 3.8 ? 0.30 + ((dist - 2.6) / 1.2) * 0.48 : grain;
+      h[y * size + x] = Math.max(0, Math.min(1, hole));
+    }
+  }
+  return {
+    normal: heightToNormalCanvas(h, size, 2.1),
+    roughness: heightToRoughnessCanvas(h, size, 0.48, 0.36),
+  };
+}
+
+/** Directional anisotropic brushed satin aluminum hairline grain (L-cradle, trim rings, handles). */
+function buildBrushedMetalPbrMaps(): { normal: HTMLCanvasElement; roughness: HTMLCanvasElement } {
+  const size = 256;
+  const h = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    const rowHash = Math.sin(y * 12.9898) * 43758.5453;
+    const streakBase = rowHash - Math.floor(rowHash);
+    const streak2 = Math.sin(y * 0.95) * 0.5 + 0.5;
+    for (let x = 0; x < size; x++) {
+      const micro = Math.sin(x * 0.14 + y * 1.9) * 0.14;
+      h[y * size + x] = Math.max(0, Math.min(1, streakBase * 0.55 + streak2 * 0.30 + 0.15 + micro));
+    }
+  }
+  return {
+    normal: heightToNormalCanvas(h, size, 0.65),
+    roughness: heightToRoughnessCanvas(h, size, 0.27, 0.16),
+  };
+}
+
+/** Woven recycled PET headliner fabric normal map (Vision Roof surround & sun visors, Photo 3). */
+function buildHeadlinerFabricNormal(): HTMLCanvasElement {
+  const size = 256;
+  const h = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const warp = Math.sin(x * 1.45) * 0.5 + 0.5;
+      const weft = Math.sin(y * 1.45) * 0.5 + 0.5;
+      const weave = ((x + y) % 4 < 2) ? warp * 0.7 + weft * 0.3 : weft * 0.7 + warp * 0.3;
+      h[y * size + x] = 0.25 + weave * 0.55;
+    }
+  }
+  return heightToNormalCanvas(h, size, 0.85);
+}
+
+/** Tufted automotive loop-pile dark carpet normal map (flat E-GMP floor). */
+function buildCarpetNormal(): HTMLCanvasElement {
+  const size = 256;
+  const h = new Float32Array(size * size);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const s = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
+      const tuft = s - Math.floor(s);
+      const rib = Math.sin(x * 0.45) * 0.2 + 0.5;
+      h[y * size + x] = tuft * 0.65 + rib * 0.35;
+    }
+  }
+  return heightToNormalCanvas(h, size, 1.8);
 }
 
 /** IONIQ 5 signature silver-gray pixel-perforated lower door trim texture (visible in IMG_0705.jpeg!). */
@@ -721,8 +830,21 @@ export function createInteriorTextureBundle(modelId: InteriorModelKey): Interior
   const qiUsbPanel = toColorTexture(buildQiUsbPanelCanvas());
   const v2lOutlet = toColorTexture(buildV2lOutletCanvas());
   const visionRoofSky = toColorTexture(buildVisionRoofSkyCanvas());
-  const leatherBump = toDataTexture(buildLeatherGrainBump(), [6, 6]);
-  const perforatedBump = toDataTexture(buildPerforatedLeatherBump(), [10, 10]);
+
+  const leather = buildLeatherPbrMaps();
+  const leatherNormal = toDataTexture(leather.normal, [7, 7]);
+  const leatherRoughness = toDataTexture(leather.roughness, [7, 7]);
+
+  const perf = buildPerforatedLeatherPbrMaps();
+  const perforatedNormal = toDataTexture(perf.normal, [11, 11]);
+  const perforatedRoughness = toDataTexture(perf.roughness, [11, 11]);
+
+  const metal = buildBrushedMetalPbrMaps();
+  const brushedMetalNormal = toDataTexture(metal.normal, [4, 4]);
+  const brushedMetalRoughness = toDataTexture(metal.roughness, [4, 4]);
+
+  const headlinerNormal = toDataTexture(buildHeadlinerFabricNormal(), [9, 9]);
+  const carpetNormal = toDataTexture(buildCarpetNormal(), [12, 12]);
   const pixelTrim = toColorTexture(buildPixelTrimCanvas(), [3, 1]);
   const pedalStripe = toColorTexture(buildPedalStripeCanvas(), [1, 1]);
 
@@ -734,8 +856,14 @@ export function createInteriorTextureBundle(modelId: InteriorModelKey): Interior
     qiUsbPanel,
     v2lOutlet,
     visionRoofSky,
-    leatherBump,
-    perforatedBump,
+    leatherNormal,
+    leatherRoughness,
+    perforatedNormal,
+    perforatedRoughness,
+    brushedMetalNormal,
+    brushedMetalRoughness,
+    headlinerNormal,
+    carpetNormal,
     pixelTrim,
     pedalStripe,
     dispose: () => {
@@ -746,8 +874,14 @@ export function createInteriorTextureBundle(modelId: InteriorModelKey): Interior
       qiUsbPanel.dispose();
       v2lOutlet.dispose();
       visionRoofSky.dispose();
-      leatherBump.dispose();
-      perforatedBump.dispose();
+      leatherNormal.dispose();
+      leatherRoughness.dispose();
+      perforatedNormal.dispose();
+      perforatedRoughness.dispose();
+      brushedMetalNormal.dispose();
+      brushedMetalRoughness.dispose();
+      headlinerNormal.dispose();
+      carpetNormal.dispose();
       pixelTrim.dispose();
       pedalStripe.dispose();
     },

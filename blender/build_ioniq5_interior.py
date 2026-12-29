@@ -309,7 +309,7 @@ def build_ioniq5_geometry():
         glove_cut = rbox([Sf, T, H], (s0 - 0.005, -0.39, belt_h - 0.215), (0.012, 0.24, 0.005), 0.002)
         return smax(body, -glove_cut, 0.004)
 
-    me, n = blob(dash_fn, (s0 - 0.34, -inner_t - 0.03, belt_h - 0.42), (s0 + 0.10, inner_t + 0.03, belt_h + 0.02), 0.0085, 11000)
+    me, n = blob(dash_fn, (s0 - 0.34, -inner_t - 0.03, belt_h - 0.42), (s0 + 0.10, inner_t + 0.03, belt_h + 0.02), 0.0075, 16500)
     k.add_object("i5_dashboard", finish_uv_blob(me, n, ["mat_leather_charcoal"]), root)
 
     # Passenger horizontal ribbed slats + chrome slider + glovebox latch
@@ -331,7 +331,7 @@ def build_ioniq5_geometry():
         ct, st = math.cos(scr_tilt), math.sin(scr_tilt)
         return rbox([ds * ct + dh * st, T - scr_t, -ds * st + dh * ct], (0.0, 0.0, 0.0), (0.011, 0.432, 0.084), 0.008)
 
-    me, n = blob(screen_housing_fn, (scr_s - 0.04, scr_t - 0.46, scr_h - 0.11), (scr_s + 0.04, scr_t + 0.46, scr_h + 0.11), 0.006, 3800)
+    me, n = blob(screen_housing_fn, (scr_s - 0.04, scr_t - 0.46, scr_h - 0.11), (scr_s + 0.04, scr_t + 0.46, scr_h + 0.11), 0.0055, 5200)
     k.add_object("i5_white_housing", finish_uv_blob(me, n, ["mat_bezel_white"], uv_scale=1.5), root)
     k.add_object("i5_dual_screen_uv", uv_quad_sth("i5_dual_screen_uv", (scr_s + 0.0118, scr_t - 0.032, scr_h), 0.762, 0.144, scr_tilt, "ui_dual_screen"), root)
     k.add_object("i5_magnetic_pad", uv_quad_sth("i5_magnetic_pad", (scr_s + 0.0112, scr_t + 0.388, scr_h), 0.060, 0.136, scr_tilt, "mat_a_pillar_light"), root)
@@ -347,7 +347,7 @@ def build_ioniq5_geometry():
         vert = rbox(g, (s0 + 0.052, -0.204, belt_h - 0.176), (0.018, 0.009, 0.048), 0.006)
         return smin(horiz, vert, 0.014)
 
-    me, n = blob(alu_cradle_fn, (s0 + 0.01, -0.24, belt_h - 0.25), (s0 + 0.10, 0.23, belt_h - 0.11), 0.005, 3000)
+    me, n = blob(alu_cradle_fn, (s0 + 0.01, -0.24, belt_h - 0.25), (s0 + 0.10, 0.23, belt_h - 0.11), 0.0045, 4200)
     k.add_object("i5_alu_cradle", finish_uv_blob(me, n, ["mat_satin_alu"], uv_scale=3.0), root)
 
     clim_s, clim_t, clim_h, clim_tilt = s0 + 0.062, -0.005, belt_h - 0.268, 0.22
@@ -412,7 +412,7 @@ def build_ioniq5_geometry():
         col = np.maximum(np.hypot(t, y) - 0.050, np.abs(x + 0.12) - 0.11)
         return np.minimum(smin(smin(rim, spokes, 0.020), smin(hub, smin(dm_arm, dm_pod, 0.010), 0.014), 0.018), col)
 
-    me, n = blob(i5_sw_fn, dc - (0.28, 0.22, 0.22), dc + (0.08, 0.22, 0.22), 0.0055, 8500)
+    me, n = blob(i5_sw_fn, dc - (0.28, 0.22, 0.22), dc + (0.08, 0.22, 0.22), 0.0050, 12500)
     k.add_object("i5_steering_wheel", finish_uv_blob(me, n, ["mat_leather_wheel"], uv_scale=4.0), root)
 
     ring_c = dc + ax * 0.017 + upv * (-0.010)
@@ -447,7 +447,7 @@ def build_ioniq5_geometry():
         qi_cav = rbox(g, (-0.295, 0.0, fy + 0.225), (0.095, 0.072, 0.058), 0.016)
         return smax(smax(body, -np.minimum(c1, c2), 0.007), -qi_cav, 0.008)
 
-    me, n = blob(island_fn, (-0.44, -0.11, fy), (0.30, 0.11, fy + 0.44), 0.0065, 6500)
+    me, n = blob(island_fn, (-0.44, -0.11, fy), (0.30, 0.11, fy + 0.44), 0.0060, 9200)
     k.add_object("i5_universal_island", finish_uv_blob(me, n, ["mat_leather_charcoal"]), root)
     k.add_object("i5_cup_chrome_lip", rounded_ring_sth("i5_cup_chrome_lip", (-0.285, 0.0, fy + 0.368), 0.152, 0.120, 0.046, 0.0026, "mat_satin_alu", plane="top"), root)
 
@@ -490,7 +490,7 @@ def build_ioniq5_geometry():
         cove_f = rbox([S, T, H - (arm_h_f + 0.048)], (-0.24, inner_t - 0.034, 0.0), (0.36, 0.020, 0.014), 0.008)
         return smax(smax(card, -np.minimum(dish_f, dish_r), 0.012), -cove_f, 0.008)
 
-    me, n = blob(full_door_half_fn, (-0.80, inner_t - 0.13, fy + 0.03), (1.10, inner_t + 0.05, belt_h + 0.02), 0.010, 9500)
+    me, n = blob(full_door_half_fn, (-0.80, inner_t - 0.13, fy + 0.03), (1.10, inner_t + 0.05, belt_h + 0.02), 0.0088, 13500)
     k.add_object("i5_all_doors", k.mirrored(finish_uv_blob(me, n, ["mat_leather_charcoal"])), root)
 
     for sg in (-1, 1):
@@ -540,7 +540,7 @@ def build_ioniq5_geometry():
         cut = rbox(g, (0.34, 0.0, roof_h - 0.025), (0.56, 0.44, 0.08), 0.11)
         return smax(slab, -cut, 0.018)
 
-    me, n = blob(headliner_fn, (-0.62, -0.68, roof_h - 0.12), (1.18, 0.68, roof_h + 0.02), 0.011, 5200)
+    me, n = blob(headliner_fn, (-0.62, -0.68, roof_h - 0.12), (1.18, 0.68, roof_h + 0.02), 0.0095, 7600)
     k.add_object("i5_vision_headliner", finish_uv_blob(me, n, ["mat_headliner_cream"]), ov)
 
     # Huge single-pane tinted Vision Roof sky-view glass panel recessed cleanly inside the headliner opening!
@@ -611,25 +611,53 @@ def build_ioniq5_geometry():
     return root
 
 
-def bake_cycles_vertex_ao():
-    """Imports `public/models/ioniq5.glb` as a temporary real cabin occluder and bakes 32-sample
-    raytraced Blender Cycles Ambient Occlusion directly into vertex colors (`COLOR_0`) on every
-    interior leather/trim/headliner/carpet mesh, then cleans up the temporary occluder!
+def compute_vertex_edge_wear(ob):
+    """Computes geometric convexity / sharp edge factor per vertex (0..1) via bmesh dihedral angles
+    so high-touch ridges on leather bolsters, steering rim, door handles, and aluminum trims receive
+    subtle realistic tactile edge-wear highlights baked directly alongside GI + AO!
+    """
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.verts.ensure_lookup_table()
+    bm.edges.ensure_lookup_table()
+    bm.normal_update()
+    wear = np.zeros(len(bm.verts), dtype=np.float32)
+    for v in bm.verts:
+        acc = 0.0
+        cnt = 0
+        for e in v.link_edges:
+            if len(e.link_faces) == 2:
+                f0, f1 = e.link_faces[0], e.link_faces[1]
+                # Convex edge check: vector from f0 center to f1 center opposes f0 normal
+                d = f1.calc_center_median() - f0.calc_center_median()
+                if d.dot(f0.normal) < -1e-6:
+                    ang = e.calc_face_angle(0.0)
+                    acc += min(1.0, ang / 1.15)
+                    cnt += 1
+        if cnt > 0:
+            wear[v.index] = min(1.0, acc / cnt)
+    bm.free()
+    return wear
+
+
+def bake_cycles_gi_and_ao():
+    """Imports `public/models/ioniq5.glb` as a real physical cabin occluder and runs TWO Blender Cycles
+    raytraced lighting passes baked directly into vertex colors (`COLOR_0`) at 0.00 ms runtime GPU cost:
+      1. Raytraced Ambient Occlusion (`type="AO"`, distance 0.58 m) for razor-sharp crevice & contact shadows.
+      2. Multi-Bounce Global Illumination (`type="DIFFUSE"`, indirect + direct skylight + soft blue door
+         ambient LED bounce + warm windshield sun bounce) + subtle geometric Edge Wear modulation!
     """
     interior_objs = [o for o in bpy.data.objects if o.type == "MESH"]
     prev_names = set(bpy.data.objects.keys())
 
-    # Import real IONIQ 5 car shell & seats as physical raytraced AO occluders
     bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS, "ioniq5.glb"))
     occluders = [o for o in bpy.data.objects if o.name not in prev_names]
 
-    # Hide coarse cabin_cockpit and let daylight AO enter freely through glass & outer roof (Vision Roof!)
     for o in occluders:
         if "cabin_cockpit" in o.name or (o.parent and "cabin_cockpit" in o.parent.name):
             o.hide_render = True
             continue
         if o.type == "MESH":
-            # Make glass material transparent to Cycles AO rays so natural daylight floods through windows!
             for mat in o.data.materials:
                 if mat and mat.name in ("glass", "liner"):
                     mat.use_nodes = True
@@ -639,7 +667,6 @@ def bake_cycles_vertex_ao():
                     out = nt.nodes.new("ShaderNodeOutputMaterial")
                     nt.links.new(tr.outputs[0], out.inputs[0])
 
-    # Hide our Vision Roof glass pane during AO bake so sky rays flood down through the Vision Roof cutout!
     vr_glass = bpy.data.objects.get("i5_vision_roof_glass")
     if vr_glass:
         vr_glass.hide_render = True
@@ -648,51 +675,105 @@ def bake_cycles_vertex_ao():
     scene.render.engine = "CYCLES"
     scene.cycles.device = "CPU"
     scene.cycles.samples = 24
+    scene.cycles.max_bounces = 4
+    scene.cycles.diffuse_bounces = 3
     scene.cycles.use_adaptive_sampling = False
     scene.render.bake.target = "VERTEX_COLORS"
 
-    # Configure realistic cabin-scale Cycles AO distance (0.55 m catches cupholders, under-dash, footwell, door dishes!)
-    world = bpy.data.worlds.new("AO_World")
+    # Realistic sky GI world + angled sun + subtle blue door ambient bounce lights for Cycles GI!
+    world = bpy.data.worlds.new("GI_World")
     scene.world = world
-    world.light_settings.distance = 0.55
+    world.use_nodes = True
+    world.light_settings.distance = 0.58
+    bg = world.node_tree.nodes.get("Background")
+    if bg:
+        bg.inputs["Color"].default_value = (0.78, 0.87, 0.96, 1.0)
+        bg.inputs["Strength"].default_value = 1.15
+
+    gi_lights = []
+    sun_d = bpy.data.lights.new("GI_Sun", type="SUN")
+    sun_d.energy = 1.65
+    sun_d.color = (1.0, 0.95, 0.88)
+    sun_o = bpy.data.objects.new("GI_Sun", sun_d)
+    sun_o.rotation_euler = (0.82, 0.25, 0.42)
+    bpy.context.scene.collection.objects.link(sun_o)
+    gi_lights.append(sun_o)
+
+    # Subtle cool-blue ambient LED cove bounce lights on left & right doors for real colored GI!
+    for side in (-1.0, 1.0):
+        pt_d = bpy.data.lights.new(f"GI_Amb_{side}", type="POINT")
+        pt_d.energy = 3.2
+        pt_d.color = (0.22, 0.56, 1.0)
+        pt_d.shadow_soft_size = 0.14
+        pt_o = bpy.data.objects.new(f"GI_Amb_{side}", pt_d)
+        pt_o.location = (side * 0.64, 0.24, 0.93)
+        bpy.context.scene.collection.objects.link(pt_o)
+        gi_lights.append(pt_o)
 
     bpy.ops.object.select_all(action="DESELECT")
     baked_count = 0
     for ob in interior_objs:
         mat_names = {m.name for m in ob.data.materials if m}
-        # Skip self-luminous displays, LEDs, and mirrors so they stay 100% pure bright
         if mat_names & SKIP_AO_MATERIALS:
             continue
         if len(ob.data.polygons) == 0:
             continue
 
-        # Create active BYTE_COLOR corner attribute `COLOR_0`
         while ob.data.color_attributes:
             ob.data.color_attributes.remove(ob.data.color_attributes[0])
-        ca = ob.data.color_attributes.new(name="AO", type="BYTE_COLOR", domain="CORNER")
-        ob.data.color_attributes.active_color = ca
+        ca_ao = ob.data.color_attributes.new(name="AO", type="BYTE_COLOR", domain="CORNER")
+        ca_gi = ob.data.color_attributes.new(name="GI", type="BYTE_COLOR", domain="CORNER")
 
         bpy.ops.object.select_all(action="DESELECT")
         ob.select_set(True)
         bpy.context.view_layer.objects.active = ob
+
+        # Pass 1: Raytraced Ambient Occlusion
+        ob.data.color_attributes.active_color = ca_ao
         bpy.ops.object.bake(type="AO")
 
-        # Gently lift & refine AO contrast (floor 0.34 -> 1.0) so dark charcoal leather has velvety crevice depth without pure black crush!
-        for item in ca.data:
-            raw = item.color[0]
-            tuned = 0.34 + 0.66 * (raw ** 0.85)
-            item.color = (tuned, tuned, tuned, 1.0)
+        # Pass 2: Multi-bounce Indirect + Direct Diffuse Global Illumination (without material albedo multiply!)
+        ob.data.color_attributes.active_color = ca_gi
+        scene.render.bake.use_pass_direct = True
+        scene.render.bake.use_pass_indirect = True
+        scene.render.bake.use_pass_color = False
+        bpy.ops.object.bake(type="DIFFUSE")
+
+        # Pass 3: Geometric Edge Wear factor per vertex (subtle tactile ridge highlight on leather & brushed metal!)
+        wear = compute_vertex_edge_wear(ob)
+        is_metal = bool(mat_names & {"mat_satin_alu", "mat_chrome", "mat_pedal_metal"})
+        wear_boost = 0.14 if is_metal else 0.08
+
+        # Fuse AO + colored Multi-Bounce GI tint + tactile Edge Wear into one final active `COLOR_0` attribute!
+        loops = ob.data.loops
+        for idx, loop in enumerate(loops):
+            ao = ca_ao.data[idx].color[0]
+            gi_r, gi_g, gi_b = ca_gi.data[idx].color[0], ca_gi.data[idx].color[1], ca_gi.data[idx].color[2]
+            # Normalize GI into a gentle color-bounce multiplier (0.72..1.18) preserving cool sky & blue door bounce
+            gi_luma = max(0.05, 0.299 * gi_r + 0.587 * gi_g + 0.114 * gi_b)
+            tint_r = np.clip(gi_r / gi_luma, 0.84, 1.18)
+            tint_g = np.clip(gi_g / gi_luma, 0.86, 1.16)
+            tint_b = np.clip(gi_b / gi_luma, 0.88, 1.24)
+            gi_shade = np.clip(0.68 + 0.42 * (gi_luma ** 0.55), 0.65, 1.12)
+
+            ao_tuned = 0.30 + 0.70 * (ao ** 0.85)
+            ew = wear[loop.vertex_index] * wear_boost
+            r = float(np.clip(ao_tuned * gi_shade * tint_r + ew, 0.24, 1.0))
+            g = float(np.clip(ao_tuned * gi_shade * tint_g + ew, 0.24, 1.0))
+            b = float(np.clip(ao_tuned * gi_shade * tint_b + ew * 1.05, 0.26, 1.0))
+            ca_ao.data[idx].color = (r, g, b, 1.0)
+
+        ob.data.color_attributes.active_color = ca_ao
+        ob.data.color_attributes.remove(ca_gi)
         baked_count += 1
 
     if vr_glass:
         vr_glass.hide_render = False
 
-    # Remove all temporary occluder objects from `ioniq5.glb` so we export ONLY our pure interior
-    for o in occluders:
+    for o in occluders + gi_lights:
         bpy.data.objects.remove(o, do_unlink=True)
-    # Clean orphan data blocks from temporary import
     bpy.ops.outliner.orphans_purge(do_recursive=True)
-    print(f"Baked raytraced Blender Cycles Vertex AO onto {baked_count} IONIQ 5 interior meshes!")
+    print(f"Baked High-Poly Cycles Multi-Bounce GI + AO + Edge Wear onto {baked_count} IONIQ 5 meshes!")
 
 
 def save_ioniq5_outputs():
@@ -721,5 +802,5 @@ def save_ioniq5_outputs():
 
 if __name__ == "__main__":
     build_ioniq5_geometry()
-    bake_cycles_vertex_ao()
+    bake_cycles_gi_and_ao()
     save_ioniq5_outputs()
