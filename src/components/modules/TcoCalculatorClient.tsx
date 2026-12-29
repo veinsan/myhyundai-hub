@@ -22,7 +22,7 @@ import {
 import { VEHICLES, getVehicleById } from "@/data/vehicles";
 import { calculateHcfiInstallment } from "@/lib/calculators/hcfi";
 import { calculateFiveYearTco, calculateFleetComparison } from "@/lib/calculators/tco";
-import { formatIdr, formatIdrMillions, formatPercent } from "@/lib/format";
+import { formatIdr, formatIdrMillions, formatNumber, formatPercent } from "@/lib/format";
 
 type CalculatorMode = "retail" | "fleet";
 
@@ -123,10 +123,10 @@ export function TcoCalculatorClient() {
     () =>
       tcoResults.map(({ vehicle, tco }) => ({
         name: vehicle.name.replace("Hyundai ", "").replace("Toyota ", ""),
-        "Ex-Tax Vehicle": Math.round(tco.purchasePriceIdr / 1_000_000),
-        "5-Yr Tax & Opsen": Math.round(tco.taxes.fiveYearTotalTaxAndAdminIdr / 1_000_000),
-        "5-Yr Energy": Math.round(tco.fiveYearEnergyIdr / 1_000_000),
-        "5-Yr Service": Math.round(tco.fiveYearMaintenanceIdr / 1_000_000),
+        "Harga Mobil (Ex-Tax)": Math.round(tco.purchasePriceIdr / 1_000_000),
+        "Pajak & Opsen 5 Thn": Math.round(tco.taxes.fiveYearTotalTaxAndAdminIdr / 1_000_000),
+        "Energi 5 Thn": Math.round(tco.fiveYearEnergyIdr / 1_000_000),
+        "Servis 5 Thn": Math.round(tco.fiveYearMaintenanceIdr / 1_000_000),
       })),
     [tcoResults]
   );
@@ -137,62 +137,62 @@ export function TcoCalculatorClient() {
       <div className="flex flex-col justify-between gap-6 border-b border-[#D8D8D8] pb-8 lg:flex-row lg:items-end">
         <div>
           <h1 className="text-[2rem] font-semibold leading-tight text-[#000000]">
-            5-Year Regional TCO and Tax Calculator
+            Kalkulator TCO 5 Tahun &amp; Pajak Daerah
           </h1>
-          <p className="mt-2 max-w-[64ch] text-base leading-relaxed text-[#444444]">
-            Model exact Indonesian regional PKB, BBNKB, and 66% regency/city opsen (UU HKPD) alongside electricity vs Pertamax energy costs and HCFI retail installments.
+          <p className="mt-2.5 max-w-[64ch] text-base leading-relaxed text-[#444444]">
+            Hitung simulasi PKB, BBNKB, dan opsen 66% (UU HKPD) di enam kota Indonesia, lalu bandingkan biaya listrik terhadap Pertamax beserta estimasi cicilan HCFI.
           </p>
         </div>
 
-        <div className="flex gap-1" role="tablist" aria-label="Calculator mode">
+        <div className="flex shrink-0 gap-1" role="tablist" aria-label="Mode kalkulator">
           <button
             type="button"
             role="tab"
             aria-selected={mode === "retail"}
             onClick={() => setMode("retail")}
-            className={`inline-flex min-h-[44px] items-center gap-2 px-5 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap px-5 text-sm font-semibold transition-colors ${
               mode === "retail"
                 ? "bg-[#444444] text-white"
                 : "border border-[#D8D8D8] bg-white text-[#444444] hover:bg-[#F6F3F2]"
             }`}
           >
             <Car className="h-4 w-4" aria-hidden="true" />
-            Retail Family
+            Keluarga (Retail)
           </button>
           <button
             type="button"
             role="tab"
             aria-selected={mode === "fleet"}
             onClick={() => setMode("fleet")}
-            className={`inline-flex min-h-[44px] items-center gap-2 px-5 text-sm font-semibold transition-colors ${
+            className={`inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap px-5 text-sm font-semibold transition-colors ${
               mode === "fleet"
                 ? "bg-[#444444] text-white"
                 : "border border-[#D8D8D8] bg-white text-[#444444] hover:bg-[#F6F3F2]"
             }`}
           >
             <Building2 className="h-4 w-4" aria-hidden="true" />
-            Fleet / B2G Procurement
+            Pengadaan Fleet / B2G
           </button>
         </div>
       </div>
 
-      {/* Main Split: Left 4 cols inputs, Right 8 cols live charts & tables */}
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Controls Column */}
-        <div className="space-y-6 lg:col-span-4">
+      {/* Main Split: Equal-Height Aligned 12-Col Grid */}
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
+        {/* Left Controls Column */}
+        <div className="flex flex-col gap-6 lg:col-span-4">
           {/* City & Tax Jurisdiction */}
-          <section className="border border-[#D8D8D8] bg-[#FFFFFF] p-5">
+          <section className="border border-[#D8D8D8] bg-[#FFFFFF] p-6">
             <label
               htmlFor="city-select"
               className="block text-sm font-semibold text-[#000000]"
             >
-              Registration City &amp; Province
+              Kota &amp; Provinsi Registrasi STNK
             </label>
             <select
               id="city-select"
               value={cityId}
               onChange={(e) => setCityId(e.target.value)}
-              className="mt-2 min-h-[44px] w-full rounded-[2px] border border-[#B7B7B7] bg-white px-3 text-sm text-[#000000]"
+              className="mt-2 min-h-[46px] w-full rounded-[2px] border border-[#B7B7B7] bg-white px-3 text-sm text-[#000000]"
             >
               {REGIONAL_TAX_PROFILES.map((c) => (
                 <option key={c.cityId} value={c.cityId}>
@@ -201,285 +201,291 @@ export function TcoCalculatorClient() {
               ))}
             </select>
 
-            <div className="mt-4 bg-[#F6F3F2] p-3 text-xs text-[#444444]">
+            <div className="mt-4 bg-[#F6F3F2] p-4 text-sm text-[#444444]">
               <p className="font-semibold text-[#002C5F]">{city.legalBasis}</p>
-              <dl className="mt-2 grid grid-cols-2 gap-2 tabular-nums">
+              <dl className="mt-3 grid grid-cols-2 gap-3 tabular-nums">
                 <div>
-                  <dt className="text-[#595959]">ICE/HEV Eff. PKB</dt>
-                  <dd className="font-semibold text-[#000000]">
-                    {formatPercent(city.pkbBaseRate * (1 + city.opsenRate))} / yr
+                  <dt className="text-xs text-[#595959]">PKB Efektif ICE/HEV</dt>
+                  <dd className="mt-0.5 font-semibold text-[#000000]">
+                    {formatPercent(city.pkbBaseRate * (1 + city.opsenRate))} / thn
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#595959]">ICE/HEV Eff. BBNKB</dt>
-                  <dd className="font-semibold text-[#000000]">
+                  <dt className="text-xs text-[#595959]">BBNKB Efektif ICE/HEV</dt>
+                  <dd className="mt-0.5 font-semibold text-[#000000]">
                     {formatPercent(city.bbnkbBaseRate * (1 + city.opsenRate))}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#595959]">Regency Opsen</dt>
-                  <dd className="font-semibold text-[#000000]">
-                    {city.opsenRate > 0 ? "+66% on base tax" : "0% (DKI single-tier)"}
+                  <dt className="text-xs text-[#595959]">Opsen Kab./Kota</dt>
+                  <dd className="mt-0.5 font-semibold text-[#000000]">
+                    {city.opsenRate > 0 ? "+66% dari pokok" : "0% (Khusus DKI)"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[#595959]">Pure BEV Tax</dt>
-                  <dd className="font-semibold text-[#15803D]">0% PKB &amp; BBNKB</dd>
+                  <dt className="text-xs text-[#595959]">Pajak Pure BEV</dt>
+                  <dd className="mt-0.5 font-semibold text-[#15803D]">0% PKB &amp; BBNKB</dd>
                 </div>
               </dl>
-              <p className="mt-2 leading-relaxed text-[#595959]">{city.regionalNote}</p>
+              <p className="mt-3 text-sm leading-relaxed text-[#444444]">{city.regionalNote}</p>
             </div>
           </section>
 
           {/* Vehicles & Usage */}
-          <section className="border border-[#D8D8D8] bg-[#FFFFFF] p-5 space-y-5">
-            <div>
-              <h2 className="text-sm font-semibold text-[#000000]">Comparison Vehicles</h2>
-              <p className="mt-1 text-xs text-[#595959]">
-                Baseline anchor: <strong className="text-[#002C5F]">Hyundai NEIRA EV (Rp418M midpoint)</strong>
-              </p>
+          <section
+            className={`space-y-5 border border-[#D8D8D8] bg-[#FFFFFF] p-6 ${
+              mode === "fleet" ? "flex flex-1 flex-col justify-between" : ""
+            }`}
+          >
+            <div className="space-y-5">
+              <div>
+                <h2 className="text-base font-semibold text-[#000000]">Kendaraan Pembanding</h2>
+                <p className="mt-1 text-sm text-[#444444]">
+                  Acuan utama: <strong className="text-[#002C5F]">Hyundai NEIRA EV (Rp418 jt)</strong>
+                </p>
 
-              <div className="mt-3 space-y-3">
-                <div>
-                  <label htmlFor="rival-1" className="block text-xs font-medium text-[#444444]">
-                    Primary Comparison Model
-                  </label>
-                  <select
-                    id="rival-1"
-                    value={rivalId}
-                    onChange={(e) => setRivalId(e.target.value)}
-                    className="mt-1 min-h-[44px] w-full rounded-[2px] border border-[#B7B7B7] bg-white px-3 text-sm text-[#000000]"
-                  >
-                    {COMPARE_CANDIDATES.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.name} ({v.powertrain} - {formatIdrMillions(v.otrJakarta, 0)})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <div className="mt-3.5 space-y-3.5">
+                  <div>
+                    <label htmlFor="rival-1" className="block text-sm font-medium text-[#000000]">
+                      Pembanding Utama
+                    </label>
+                    <select
+                      id="rival-1"
+                      value={rivalId}
+                      onChange={(e) => setRivalId(e.target.value)}
+                      className="mt-1.5 min-h-[46px] w-full rounded-[2px] border border-[#B7B7B7] bg-white px-3 text-sm text-[#000000]"
+                    >
+                      {COMPARE_CANDIDATES.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.name} ({v.powertrain} - {formatIdrMillions(v.otrJakarta, 0)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
 
-                <div>
-                  <label htmlFor="rival-2" className="block text-xs font-medium text-[#444444]">
-                    Third Reference Model
-                  </label>
-                  <select
-                    id="rival-2"
-                    value={secondRivalId}
-                    onChange={(e) => setSecondRivalId(e.target.value)}
-                    className="mt-1 min-h-[44px] w-full rounded-[2px] border border-[#B7B7B7] bg-white px-3 text-sm text-[#000000]"
-                  >
-                    {COMPARE_CANDIDATES.map((v) => (
-                      <option key={v.id} value={v.id}>
-                        {v.name} ({v.powertrain} - {formatIdrMillions(v.otrJakarta, 0)})
-                      </option>
-                    ))}
-                  </select>
+                  <div>
+                    <label htmlFor="rival-2" className="block text-sm font-medium text-[#000000]">
+                      Pembanding Tambahan
+                    </label>
+                    <select
+                      id="rival-2"
+                      value={secondRivalId}
+                      onChange={(e) => setSecondRivalId(e.target.value)}
+                      className="mt-1.5 min-h-[46px] w-full rounded-[2px] border border-[#B7B7B7] bg-white px-3 text-sm text-[#000000]"
+                    >
+                      {COMPARE_CANDIDATES.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.name} ({v.powertrain} - {formatIdrMillions(v.otrJakarta, 0)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {mode === "retail" ? (
+              {mode === "retail" ? (
+                <div>
+                  <div className="flex items-center justify-between text-sm">
+                    <label htmlFor="annual-km" className="font-semibold text-[#000000]">
+                      Jarak Tempuh Tahunan
+                    </label>
+                    <span className="font-semibold tabular-nums text-[#002C5F]">
+                      {formatNumber(annualKm)} km / thn
+                    </span>
+                  </div>
+                  <input
+                    id="annual-km"
+                    type="range"
+                    min={8000}
+                    max={40000}
+                    step={1000}
+                    value={annualKm}
+                    onChange={(e) => setAnnualKm(Number(e.target.value))}
+                    className="hyundai-slider mt-2.5"
+                  />
+                  <div className="mt-1.5 flex justify-between text-xs tabular-nums text-[#595959]">
+                    <span>8.000 km (~22 km/hari)</span>
+                    <span>40.000 km (~110 km/hari)</span>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex items-center justify-between text-sm">
+                      <label htmlFor="fleet-size" className="font-semibold text-[#000000]">
+                        Jumlah Armada (Unit)
+                      </label>
+                      <span className="font-semibold tabular-nums text-[#002C5F]">
+                        {fleetSize} unit
+                      </span>
+                    </div>
+                    <input
+                      id="fleet-size"
+                      type="range"
+                      min={1}
+                      max={100}
+                      step={1}
+                      value={fleetSize}
+                      onChange={(e) => setFleetSize(Number(e.target.value))}
+                      className="hyundai-slider mt-2.5"
+                    />
+                    <div className="mt-1.5 flex justify-between text-xs tabular-nums text-[#595959]">
+                      <span>1 unit</span>
+                      <span>100 unit</span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between text-sm">
+                      <label htmlFor="fleet-daily-km" className="font-semibold text-[#000000]">
+                        Utilisasi Harian per Unit (300 hari/thn)
+                      </label>
+                      <span className="font-semibold tabular-nums text-[#002C5F]">
+                        {fleetDailyKm} km / hari
+                      </span>
+                    </div>
+                    <input
+                      id="fleet-daily-km"
+                      type="range"
+                      min={50}
+                      max={250}
+                      step={10}
+                      value={fleetDailyKm}
+                      onChange={(e) => setFleetDailyKm(Number(e.target.value))}
+                      className="hyundai-slider mt-2.5"
+                    />
+                    <div className="mt-1.5 flex justify-between text-xs tabular-nums text-[#595959]">
+                      <span>50 km/hari</span>
+                      <span>250 km/hari</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div>
-                <div className="flex items-center justify-between text-xs">
-                  <label htmlFor="annual-km" className="font-semibold text-[#000000]">
-                    Annual Driving Distance
+                <div className="flex items-center justify-between text-sm">
+                  <label htmlFor="home-charge" className="font-semibold text-[#000000]">
+                    Porsi Cas Rumah / Depot
                   </label>
                   <span className="font-semibold tabular-nums text-[#002C5F]">
-                    {annualKm.toLocaleString("en-US")} km / yr
+                    {homeChargingPct}% Rumah / {100 - homeChargingPct}% SPKLU
                   </span>
                 </div>
                 <input
-                  id="annual-km"
+                  id="home-charge"
                   type="range"
-                  min={8000}
-                  max={40000}
-                  step={1000}
-                  value={annualKm}
-                  onChange={(e) => setAnnualKm(Number(e.target.value))}
-                  className="hyundai-slider mt-2"
+                  min={20}
+                  max={100}
+                  step={5}
+                  value={homeChargingPct}
+                  onChange={(e) => setHomeChargingPct(Number(e.target.value))}
+                  className="hyundai-slider mt-2.5"
                 />
-                <div className="mt-1 flex justify-between text-xs tabular-nums text-[#595959]">
-                  <span>8,000 km (~22 km/day)</span>
-                  <span>40,000 km (~110 km/day)</span>
-                </div>
+                <p className="mt-2 text-xs leading-relaxed tabular-nums text-[#595959]">
+                  PLN R-2/R-3: Rp1.699,53/kWh &middot; SPKLU: Rp2.466/kWh &middot; Pertamax (
+                  {city.cityName}): {formatIdr(city.pertamaxPriceIdr)}/L
+                </p>
               </div>
-            ) : (
-              <div className="space-y-4">
-                <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <label htmlFor="fleet-size" className="font-semibold text-[#000000]">
-                      Fleet Size (Units)
-                    </label>
-                    <span className="font-semibold tabular-nums text-[#002C5F]">
-                      {fleetSize} units
-                    </span>
-                  </div>
-                  <input
-                    id="fleet-size"
-                    type="range"
-                    min={1}
-                    max={100}
-                    step={1}
-                    value={fleetSize}
-                    onChange={(e) => setFleetSize(Number(e.target.value))}
-                    className="hyundai-slider mt-2"
-                  />
-                  <div className="mt-1 flex justify-between text-xs tabular-nums text-[#595959]">
-                    <span>1 unit</span>
-                    <span>100 units</span>
-                  </div>
-                </div>
-
-                <div>
-                  <div className="flex items-center justify-between text-xs">
-                    <label htmlFor="fleet-daily-km" className="font-semibold text-[#000000]">
-                      Daily Utilization per Unit (300 days/yr)
-                    </label>
-                    <span className="font-semibold tabular-nums text-[#002C5F]">
-                      {fleetDailyKm} km / day
-                    </span>
-                  </div>
-                  <input
-                    id="fleet-daily-km"
-                    type="range"
-                    min={50}
-                    max={250}
-                    step={10}
-                    value={fleetDailyKm}
-                    onChange={(e) => setFleetDailyKm(Number(e.target.value))}
-                    className="hyundai-slider mt-2"
-                  />
-                  <div className="mt-1 flex justify-between text-xs tabular-nums text-[#595959]">
-                    <span>50 km/day</span>
-                    <span>250 km/day</span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <div>
-              <div className="flex items-center justify-between text-xs">
-                <label htmlFor="home-charge" className="font-semibold text-[#000000]">
-                  EV Home / Depot Charging Share
-                </label>
-                <span className="font-semibold tabular-nums text-[#002C5F]">
-                  {homeChargingPct}% Home / {100 - homeChargingPct}% SPKLU
-                </span>
-              </div>
-              <input
-                id="home-charge"
-                type="range"
-                min={20}
-                max={100}
-                step={5}
-                value={homeChargingPct}
-                onChange={(e) => setHomeChargingPct(Number(e.target.value))}
-                className="hyundai-slider mt-2"
-              />
-              <p className="mt-1 text-xs tabular-nums text-[#595959]">
-                PLN R-2/R-3: Rp{ENERGY_BENCHMARKS.plnHomeR2R3IdrPerKwh}/kWh | SPKLU: Rp
-                {ENERGY_BENCHMARKS.plnSpkluIdrPerKwh}/kWh | Pertamax ({city.cityName}):{" "}
-                {formatIdr(city.pertamaxPriceIdr)}/L
-              </p>
             </div>
           </section>
 
-          {/* HCFI Retail Installment Preview (Retail mode) */}
+          {/* HCFI Retail Installment Preview (flex-1 keeps bottom edge strictly flush with right column!) */}
           {mode === "retail" && (
-            <section className="border border-[#D8D8D8] bg-[#F6F3F2] p-5">
-              <h2 className="text-sm font-semibold text-[#000000]">
-                HCFI Monthly Installment Preview
-              </h2>
-              <p className="mt-1 text-xs text-[#595959]">
-                Illustrative Hyundai Capital Finance Indonesia flat-rate installment simulation.
-              </p>
+            <section className="flex flex-1 flex-col justify-between border border-[#D8D8D8] bg-[#F6F3F2] p-6">
+              <div>
+                <h2 className="text-base font-semibold text-[#000000]">
+                  Simulasi Cicilan Bulanan HCFI
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-[#444444]">
+                  Estimasi cicilan flat-rate Hyundai Capital Finance Indonesia.
+                </p>
 
-              <div className="mt-4 space-y-4">
-                <div>
-                  <div className="flex justify-between text-xs">
-                    <label htmlFor="dp-slider" className="font-medium text-[#444444]">
-                      Down Payment (DP)
-                    </label>
-                    <span className="font-semibold tabular-nums text-[#000000]">{dpPercent}%</span>
+                <div className="mt-5 space-y-4">
+                  <div>
+                    <div className="flex justify-between text-sm">
+                      <label htmlFor="dp-slider" className="font-medium text-[#000000]">
+                        Down Payment (DP)
+                      </label>
+                      <span className="font-semibold tabular-nums text-[#002C5F]">{dpPercent}%</span>
+                    </div>
+                    <input
+                      id="dp-slider"
+                      type="range"
+                      min={20}
+                      max={50}
+                      step={5}
+                      value={dpPercent}
+                      onChange={(e) => setDpPercent(Number(e.target.value))}
+                      className="hyundai-slider mt-2"
+                    />
                   </div>
-                  <input
-                    id="dp-slider"
-                    type="range"
-                    min={20}
-                    max={50}
-                    step={5}
-                    value={dpPercent}
-                    onChange={(e) => setDpPercent(Number(e.target.value))}
-                    className="hyundai-slider mt-1.5"
-                  />
+
+                  <div>
+                    <span className="block text-sm font-medium text-[#000000]">Tenor (Tahun)</span>
+                    <div className="mt-2 grid grid-cols-5 gap-1.5">
+                      {[1, 2, 3, 4, 5].map((yr) => (
+                        <button
+                          key={yr}
+                          type="button"
+                          onClick={() => setTenorYears(yr)}
+                          className={`min-h-[40px] text-sm font-semibold tabular-nums transition-colors ${
+                            tenorYears === yr
+                              ? "bg-[#002C5F] text-white"
+                              : "border border-[#D8D8D8] bg-white text-[#000000] hover:bg-[#F2F2F2]"
+                          }`}
+                        >
+                          {yr} Thn
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                 </div>
+              </div>
 
-                <div>
-                  <span className="block text-xs font-medium text-[#444444]">Tenor (Years)</span>
-                  <div className="mt-1.5 grid grid-cols-5 gap-1">
-                    {[1, 2, 3, 4, 5].map((yr) => (
-                      <button
-                        key={yr}
-                        type="button"
-                        onClick={() => setTenorYears(yr)}
-                        className={`min-h-[38px] text-xs font-semibold tabular-nums transition-colors ${
-                          tenorYears === yr
-                            ? "bg-[#002C5F] text-white"
-                            : "border border-[#D8D8D8] bg-white text-[#000000] hover:bg-[#F2F2F2]"
-                        }`}
-                      >
-                        {yr}Y
-                      </button>
-                    ))}
-                  </div>
+              <div className="mt-5 space-y-2.5 border-t border-[#D8D8D8] pt-4 text-sm">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[#444444]">Cicilan NEIRA ({tenorYears * 12} bln)</span>
+                  <span className="text-base font-bold tabular-nums text-[#002C5F]">
+                    {formatIdr(hcfiNeira.monthlyInstallmentIdr)}
+                  </span>
                 </div>
-
-                <div className="border-t border-[#D8D8D8] pt-3 space-y-2 text-xs">
-                  <div className="flex justify-between">
-                    <span className="text-[#444444]">NEIRA Monthly ({tenorYears * 12} mo)</span>
-                    <span className="text-sm font-bold tabular-nums text-[#002C5F]">
-                      {formatIdr(hcfiNeira.monthlyInstallmentIdr)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-[#444444]">NEIRA Down Payment</span>
-                    <span className="font-semibold tabular-nums text-[#000000]">
-                      {formatIdr(hcfiNeira.downPaymentIdr)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between border-t border-[#D8D8D8] pt-2">
-                    <span className="text-[#595959]">{rival1.name} Monthly</span>
-                    <span className="font-semibold tabular-nums text-[#444444]">
-                      {formatIdr(hcfiRival.monthlyInstallmentIdr)}
-                    </span>
-                  </div>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[#444444]">Down Payment NEIRA</span>
+                  <span className="font-semibold tabular-nums text-[#000000]">
+                    {formatIdr(hcfiNeira.downPaymentIdr)}
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 border-t border-[#D8D8D8] pt-2.5">
+                  <span className="text-[#595959]">Cicilan {rival1.name}</span>
+                  <span className="font-semibold tabular-nums text-[#444444]">
+                    {formatIdr(hcfiRival.monthlyInstallmentIdr)}
+                  </span>
                 </div>
               </div>
             </section>
           )}
         </div>
 
-        {/* Right Live Output Column */}
-        <div className="space-y-6 lg:col-span-8">
+        {/* Right Live Output Column (flex-col so bottom table stretches flush with left column!) */}
+        <div className="flex flex-col gap-6 lg:col-span-8">
           {/* Top Headline KPI Callout Strip */}
           {mode === "retail" ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div className="border border-[#D8D8D8] bg-[#FFFFFF] p-5">
-                <p className="text-xs font-medium text-[#595959]">
-                  NEIRA 5-Year TCO ({city.cityName})
+                <p className="text-sm font-medium text-[#595959]">
+                  TCO 5 Tahun NEIRA ({city.cityName})
                 </p>
                 <p className="mt-2 text-2xl font-semibold tabular-nums text-[#002C5F]">
                   {formatIdrMillions(neiraResult.tco.fiveYearTotalCostIdr, 1)}
                 </p>
-                <p className="mt-1 text-xs tabular-nums text-[#444444]">
-                  {formatIdr(neiraResult.tco.costPerKmIdr)} / km over{" "}
-                  {(effectiveAnnualKm * 5).toLocaleString("en-US")} km
+                <p className="mt-1.5 text-sm tabular-nums text-[#444444]">
+                  {formatIdr(neiraResult.tco.costPerKmIdr)}/km ({formatNumber(effectiveAnnualKm * 5)} km)
                 </p>
               </div>
 
               <div className="border border-[#D8D8D8] bg-[#F6F3F2] p-5">
-                <p className="text-xs font-medium text-[#595959]">
-                  5-Year Savings vs {rival1.name.replace("Toyota ", "").replace("Hyundai ", "")}
+                <p className="text-sm font-medium text-[#595959]">
+                  Hemat 5 Thn vs {rival1.name.replace("Toyota ", "").replace("Hyundai ", "")}
                 </p>
                 <p
                   className={`mt-2 text-2xl font-semibold tabular-nums ${
@@ -489,8 +495,8 @@ export function TcoCalculatorClient() {
                   {fiveYearDeltaVsPrimary >= 0 ? "+" : ""}
                   {formatIdrMillions(fiveYearDeltaVsPrimary, 1)}
                 </p>
-                <p className="mt-1 text-xs tabular-nums text-[#444444]">
-                  Tax &amp; Opsen saved:{" "}
+                <p className="mt-1.5 text-sm tabular-nums text-[#444444]">
+                  Hemat pajak &amp; opsen:{" "}
                   {formatIdrMillions(
                     primaryRivalResult.tco.taxes.fiveYearTotalTaxAndAdminIdr -
                       neiraResult.tco.taxes.fiveYearTotalTaxAndAdminIdr,
@@ -500,13 +506,13 @@ export function TcoCalculatorClient() {
               </div>
 
               <div className="border border-[#D8D8D8] bg-[#FFFFFF] p-5">
-                <p className="text-xs font-medium text-[#595959]">
-                  5-Year Energy Outlay (NEIRA vs Rival)
+                <p className="text-sm font-medium text-[#595959]">
+                  Biaya Energi 5 Tahun (NEIRA)
                 </p>
                 <p className="mt-2 text-2xl font-semibold tabular-nums text-[#000000]">
                   {formatIdrMillions(neiraResult.tco.fiveYearEnergyIdr, 1)}
                 </p>
-                <p className="mt-1 text-xs tabular-nums text-[#595959]">
+                <p className="mt-1.5 text-sm tabular-nums text-[#444444]">
                   vs {formatIdrMillions(primaryRivalResult.tco.fiveYearEnergyIdr, 1)} ({rival1.powertrain})
                 </p>
               </div>
@@ -515,8 +521,8 @@ export function TcoCalculatorClient() {
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="border border-[#D8D8D8] bg-[#FFFFFF] p-5">
-                  <p className="text-xs font-medium text-[#595959]">
-                    Total Fleet 5-Year Savings ({fleetSummary.fleetSize} units)
+                  <p className="text-sm font-medium text-[#595959]">
+                    Total Hemat Armada 5 Thn ({fleetSummary.fleetSize} unit)
                   </p>
                   <p
                     className={`mt-2 text-2xl font-semibold tabular-nums ${
@@ -527,32 +533,32 @@ export function TcoCalculatorClient() {
                   >
                     {formatIdrMillions(fleetSummary.totalFiveYearSavingsIdr, 1)}
                   </p>
-                  <p className="mt-1 text-xs tabular-nums text-[#444444]">
-                    vs {rival1.name} ({fleetSummary.annualKmPerUnit.toLocaleString("en-US")} km/unit/yr)
+                  <p className="mt-1.5 text-sm tabular-nums text-[#444444]">
+                    vs {rival1.name} ({formatNumber(fleetSummary.annualKmPerUnit)} km/unit/thn)
                   </p>
                 </div>
 
                 <div className="border border-[#D8D8D8] bg-[#F6F3F2] p-5">
-                  <p className="text-xs font-medium text-[#595959]">Cost per Kilometer (TCO/km)</p>
+                  <p className="text-sm font-medium text-[#595959]">Biaya per Kilometer (TCO/km)</p>
                   <p className="mt-2 text-2xl font-semibold tabular-nums text-[#002C5F]">
                     {formatIdr(fleetSummary.neiraCostPerKmIdr)}/km
                   </p>
-                  <p className="mt-1 text-xs tabular-nums text-[#444444]">
+                  <p className="mt-1.5 text-sm tabular-nums text-[#444444]">
                     vs {formatIdr(fleetSummary.baselineCostPerKmIdr)}/km ({rival1.powertrain})
                   </p>
                 </div>
 
                 <div className="border border-[#D8D8D8] bg-[#FFFFFF] p-5">
-                  <p className="text-xs font-medium text-[#595959]">Estimated Fleet Payback</p>
+                  <p className="text-sm font-medium text-[#595959]">Estimasi Payback Armada</p>
                   <p className="mt-2 text-2xl font-semibold tabular-nums text-[#000000]">
                     {fleetSummary.estimatedPaybackYears === null
-                      ? "N/A"
+                      ? "Tidak Tercapai"
                       : fleetSummary.estimatedPaybackYears === 0
-                        ? "Immediate (Yr 1)"
-                        : `${fleetSummary.estimatedPaybackYears} Years`}
+                        ? "Langsung (Thn 1)"
+                        : `${fleetSummary.estimatedPaybackYears} Tahun`}
                   </p>
-                  <p className="mt-1 text-xs tabular-nums text-[#595959]">
-                    Procurement value: {formatIdrMillions(fleetSummary.procurementValueIdr, 0)}
+                  <p className="mt-1.5 text-sm tabular-nums text-[#444444]">
+                    Nilai pengadaan: {formatIdrMillions(fleetSummary.procurementValueIdr, 0)}
                   </p>
                 </div>
               </div>
@@ -563,18 +569,18 @@ export function TcoCalculatorClient() {
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#002C5F]" aria-hidden="true" />
                   <div className="text-sm">
                     <p className="font-semibold text-[#000000]">
-                      B2G Government Procurement Note (Perpres 46/2025)
+                      Catatan Pengadaan Pemerintah B2G (Perpres 46/2025)
                     </p>
                     <p className="mt-1 leading-relaxed text-[#444444]">
                       {fleetSummary.qualifiesForPerpres46Threshold
-                        ? `This ${fleetSummary.fleetSize}-unit tender (${formatIdrMillions(
+                        ? `Pengadaan ${fleetSummary.fleetSize} unit (${formatIdrMillions(
                             fleetSummary.procurementValueIdr,
                             0
-                          )}) exceeds the Rp1 billion threshold where Indonesian B2G tenders can grant up to 25% price preference to TKDN-certified EVs.`
-                        : `Increase fleet size to 3+ units (> Rp1 billion tender value) to inspect Perpres 46/2025 B2G price preference eligibility.`}
+                          )}) melampaui batas Rp1 miliar sehingga memenuhi ambang batas tender B2G yang dapat memberikan preferensi harga hingga 25% bagi EV bersertifikat TKDN.`
+                        : `Naikkan jumlah armada minimal 3 unit (> Rp1 miliar) untuk melihat kelayakan preferensi harga tender B2G Perpres 46/2025.`}
                     </p>
                     <p className="mt-1.5 text-xs text-[#595959]">
-                      Data integrity note: {neira.tkdnClaimLabel}.
+                      Catatan integritas data: {neira.tkdnClaimLabel}.
                     </p>
                   </div>
                 </div>
@@ -583,13 +589,13 @@ export function TcoCalculatorClient() {
           )}
 
           {/* Stacked Bar Chart */}
-          <section className="border border-[#D8D8D8] bg-[#FFFFFF] p-5">
+          <section className="border border-[#D8D8D8] bg-[#FFFFFF] p-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2 className="text-base font-semibold text-[#000000]">
-                5-Year Cost Structure Breakdown (Rp Millions)
+                Komposisi Biaya Kepemilikan 5 Tahun (Rp Juta)
               </h2>
-              <span className="text-xs tabular-nums text-[#595959]">
-                {city.cityName} &middot; {effectiveAnnualKm.toLocaleString("en-US")} km/yr
+              <span className="text-sm tabular-nums text-[#595959]">
+                {city.cityName} &middot; {formatNumber(effectiveAnnualKm)} km/thn
               </span>
             </div>
 
@@ -605,35 +611,35 @@ export function TcoCalculatorClient() {
                   <YAxis
                     tick={{ fill: "#444444", fontSize: 12 }}
                     axisLine={{ stroke: "#B7B7B7" }}
-                    tickFormatter={(val: number) => `${val}M`}
+                    tickFormatter={(val: number) => `${val} jt`}
                   />
                   <Tooltip
-                    formatter={(value) => [`Rp${Number(value).toLocaleString("id-ID")}M`, ""]}
+                    formatter={(value) => [`Rp${Number(value).toLocaleString("id-ID")} jt`, ""]}
                     contentStyle={{
                       backgroundColor: "#FFFFFF",
                       border: "1px solid #D8D8D8",
                       borderRadius: "4px",
-                      fontSize: "12px",
+                      fontSize: "14px",
                     }}
                   />
-                  <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
-                  <Bar dataKey="Ex-Tax Vehicle" stackId="a" fill="#002C5F" />
-                  <Bar dataKey="5-Yr Tax & Opsen" stackId="a" fill="#00AAD2" />
-                  <Bar dataKey="5-Yr Energy" stackId="a" fill="#444444" />
-                  <Bar dataKey="5-Yr Service" stackId="a" fill="#B7B7B7" />
+                  <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "10px" }} />
+                  <Bar dataKey="Harga Mobil (Ex-Tax)" stackId="a" fill="#002C5F" />
+                  <Bar dataKey="Pajak & Opsen 5 Thn" stackId="a" fill="#00AAD2" />
+                  <Bar dataKey="Energi 5 Thn" stackId="a" fill="#444444" />
+                  <Bar dataKey="Servis 5 Thn" stackId="a" fill="#B7B7B7" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </section>
 
-          {/* Detailed Financial Table */}
-          <section className="overflow-x-auto border border-[#D8D8D8] bg-[#FFFFFF]">
+          {/* Detailed Financial Table (flex-1 + justify-between makes bottom border flush with left HCFI card!) */}
+          <section className="flex flex-1 flex-col justify-between overflow-x-auto border border-[#D8D8D8] bg-[#FFFFFF]">
             <table className="w-full min-w-[640px] border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-[#D8D8D8] bg-[#F2F2F2] text-xs font-semibold uppercase tracking-wide text-[#444444]">
-                  <th className="px-4 py-3.5">5-Year Cost Component ({city.cityName})</th>
+                  <th className="px-5 py-4">Komponen Biaya 5 Tahun ({city.cityName})</th>
                   {tcoResults.map(({ vehicle }) => (
-                    <th key={vehicle.id} className="px-4 py-3.5 text-right">
+                    <th key={vehicle.id} className="px-5 py-4 text-right">
                       {vehicle.name.replace("Hyundai ", "").replace("Toyota ", "")} ({vehicle.powertrain})
                     </th>
                   ))}
@@ -641,71 +647,71 @@ export function TcoCalculatorClient() {
               </thead>
               <tbody className="divide-y divide-[#D8D8D8] tabular-nums">
                 <tr>
-                  <td className="px-4 py-3 font-medium text-[#000000]">
-                    Base Ex-Tax Vehicle Price
+                  <td className="px-5 py-3.5 font-medium text-[#000000]">
+                    Harga Dasar Mobil (Ex-Tax)
                   </td>
                   {tcoResults.map(({ vehicle, tco }) => (
-                    <td key={vehicle.id} className="px-4 py-3 text-right text-[#444444]">
+                    <td key={vehicle.id} className="px-5 py-3.5 text-right text-[#444444]">
                       {formatIdr(tco.purchasePriceIdr)}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-[#000000]">
-                    Year-1 BBNKB + 66% Opsen
+                  <td className="px-5 py-3.5 font-medium text-[#000000]">
+                    BBNKB Tahun 1 + Opsen 66%
                   </td>
                   {tcoResults.map(({ vehicle, tco }) => (
-                    <td key={vehicle.id} className="px-4 py-3 text-right text-[#444444]">
+                    <td key={vehicle.id} className="px-5 py-3.5 text-right text-[#444444]">
                       {formatIdr(tco.taxes.bbnkbTotalIdr)}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-[#000000]">
-                    5-Year PKB + 66% Opsen
+                  <td className="px-5 py-3.5 font-medium text-[#000000]">
+                    PKB 5 Tahun + Opsen 66%
                   </td>
                   {tcoResults.map(({ vehicle, tco }) => (
-                    <td key={vehicle.id} className="px-4 py-3 text-right text-[#444444]">
+                    <td key={vehicle.id} className="px-5 py-3.5 text-right text-[#444444]">
                       {formatIdr(tco.taxes.fiveYearPkbTotalIdr)}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-[#000000]">
-                    5-Year SWDKLLJ &amp; STNK Admin
+                  <td className="px-5 py-3.5 font-medium text-[#000000]">
+                    SWDKLLJ &amp; Admin STNK 5 Tahun
                   </td>
                   {tcoResults.map(({ vehicle, tco }) => (
-                    <td key={vehicle.id} className="px-4 py-3 text-right text-[#444444]">
+                    <td key={vehicle.id} className="px-5 py-3.5 text-right text-[#444444]">
                       {formatIdr(tco.taxes.fiveYearSwdklljAndAdminIdr)}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-[#000000]">
-                    5-Year Energy (PLN / Pertamax)
+                  <td className="px-5 py-3.5 font-medium text-[#000000]">
+                    Biaya Energi 5 Tahun (PLN / Pertamax)
                   </td>
                   {tcoResults.map(({ vehicle, tco }) => (
-                    <td key={vehicle.id} className="px-4 py-3 text-right text-[#444444]">
+                    <td key={vehicle.id} className="px-5 py-3.5 text-right text-[#444444]">
                       {formatIdr(tco.fiveYearEnergyIdr)}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-[#000000]">
-                    5-Year Periodic Maintenance
+                  <td className="px-5 py-3.5 font-medium text-[#000000]">
+                    Servis Berkala 5 Tahun
                   </td>
                   {tcoResults.map(({ vehicle, tco }) => (
-                    <td key={vehicle.id} className="px-4 py-3 text-right text-[#444444]">
+                    <td key={vehicle.id} className="px-5 py-3.5 text-right text-[#444444]">
                       {formatIdr(tco.fiveYearMaintenanceIdr)}
                     </td>
                   ))}
                 </tr>
                 <tr className="bg-[#F6F3F2] font-semibold">
-                  <td className="px-4 py-3.5 text-[#000000]">Total 5-Year Ownership Cost</td>
+                  <td className="px-5 py-4 text-[#000000]">Total Biaya Kepemilikan 5 Tahun</td>
                   {tcoResults.map(({ vehicle, tco }) => (
                     <td
                       key={vehicle.id}
-                      className={`px-4 py-3.5 text-right ${
+                      className={`px-5 py-4 text-right ${
                         vehicle.id === "neira-ev" ? "text-[#002C5F]" : "text-[#000000]"
                       }`}
                     >
@@ -714,23 +720,37 @@ export function TcoCalculatorClient() {
                   ))}
                 </tr>
                 <tr>
-                  <td className="px-4 py-3 font-medium text-[#595959]">Effective Cost per km</td>
+                  <td className="px-5 py-3.5 font-medium text-[#595959]">Biaya Efektif per km</td>
                   {tcoResults.map(({ vehicle, tco }) => (
-                    <td key={vehicle.id} className="px-4 py-3 text-right font-semibold text-[#000000]">
+                    <td key={vehicle.id} className="px-5 py-3.5 text-right font-semibold text-[#000000]">
                       {formatIdr(tco.costPerKmIdr)} / km
                     </td>
                   ))}
                 </tr>
               </tbody>
             </table>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D8D8D8] bg-[#F6F3F2] px-5 py-3.5 text-sm text-[#444444]">
+              <span>
+                Ringkasan {city.cityName}: NEIRA{" "}
+                <strong className="text-[#002C5F]">
+                  {fiveYearDeltaVsPrimary >= 0 ? "lebih hemat" : "selisih"}{" "}
+                  {formatIdrMillions(Math.abs(fiveYearDeltaVsPrimary), 1)}
+                </strong>{" "}
+                dalam 5 tahun dibanding {rival1.name}.
+              </span>
+              <span className="text-xs font-semibold tabular-nums text-[#595959]">
+                Total jarak: {formatNumber(effectiveAnnualKm * 5)} km
+              </span>
+            </div>
           </section>
         </div>
       </div>
 
       <div className="mt-10">
         <DisclaimerBar
-          title="Regulatory Tax & Illustrative TCO Assumptions"
-          body={`${ENERGY_BENCHMARKS.sourceNote} Pure BEV regional exemptions (0% PKB and 0% BBNKB under UU HKPD) are shown for 2026 baseline calculations; 2027 regional continuity remains subject to each province's Perda. HCFI monthly installments are illustrative flat-rate estimates and do not constitute binding credit approval.`}
+          title="Asumsi Regulasi Pajak & Simulasi TCO"
+          body={`${ENERGY_BENCHMARKS.sourceNote} Pembebasan pajak daerah BEV (0% PKB dan 0% BBNKB sesuai UU HKPD) menggunakan dasar regulasi 2026; keberlanjutan tahun 2027 bergantung pada Perda tiap provinsi. Simulasi cicilan bulanan HCFI bersifat ilustratif dan bukan persetujuan kredit mengikat.`}
         />
       </div>
     </div>

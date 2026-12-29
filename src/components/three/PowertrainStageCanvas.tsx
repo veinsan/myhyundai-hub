@@ -359,19 +359,19 @@ export function PowertrainStageCanvas({
 
       {/* Legend Overlay */}
       <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2">
-        <span className="inline-flex items-center gap-1.5 border border-[#3D4554] bg-[#1C1F26]/90 px-3 py-1 text-xs font-semibold text-white">
-          <span className="h-2.5 w-2.5 bg-[#00AAD2]" aria-hidden="true" /> Electric Power (EV)
+        <span className="inline-flex items-center gap-1.5 border border-[#444444] bg-[#1C1B1B]/90 px-3 py-1 text-xs font-semibold text-white">
+          <span className="h-2.5 w-2.5 bg-[#00AAD2]" aria-hidden="true" /> Tenaga Listrik (EV)
         </span>
-        <span className="inline-flex items-center gap-1.5 border border-[#3D4554] bg-[#1C1F26]/90 px-3 py-1 text-xs font-semibold text-white">
-          <span className="h-2.5 w-2.5 bg-[#D97706]" aria-hidden="true" /> Petrol Engine Power
+        <span className="inline-flex items-center gap-1.5 border border-[#444444] bg-[#1C1B1B]/90 px-3 py-1 text-xs font-semibold text-white">
+          <span className="h-2.5 w-2.5 bg-[#B45309]" aria-hidden="true" /> Tenaga Mesin Bensin
         </span>
-        <span className="inline-flex items-center gap-1.5 border border-[#3D4554] bg-[#1C1F26]/90 px-3 py-1 text-xs font-semibold text-white">
-          <span className="h-2.5 w-2.5 bg-[#15803D]" aria-hidden="true" /> Regen / Battery Recharge
+        <span className="inline-flex items-center gap-1.5 border border-[#444444] bg-[#1C1B1B]/90 px-3 py-1 text-xs font-semibold text-white">
+          <span className="h-2.5 w-2.5 bg-[#15803D]" aria-hidden="true" /> Regen / Isi Baterai
         </span>
       </div>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 border border-[#D8D8D8] bg-[#FFFFFF]/95 px-3.5 py-1.5 text-xs font-medium text-[#333333]">
-        <strong className="text-[#002C5F]">{profile.vehicleName}</strong> &middot; {profile.systemTitle} &middot; Drag to inspect chassis
+      <div className="pointer-events-none absolute bottom-3 left-3 border border-[#D8D8D8] bg-[#FFFFFF]/95 px-3.5 py-1.5 text-xs font-medium text-[#444444]">
+        <strong className="text-[#002C5F]">{profile.vehicleName}</strong> &middot; {profile.systemTitle} &middot; Geser untuk memutar sasis
       </div>
     </div>
   );

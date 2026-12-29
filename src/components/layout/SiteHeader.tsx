@@ -9,9 +9,9 @@ import { HYUNDAI_SHOWCASE_CARS } from "@/data/hyundaiShowcase";
 
 const MEGA_TABS = [
   { id: "all", label: "Semua" },
-  { id: "new-favorite", label: "New Favorite" },
-  { id: "electrified", label: "Electrified Lifestyle" },
-  { id: "family", label: "Family 7-Seat" },
+  { id: "new-favorite", label: "Favorit Baru" },
+  { id: "electrified", label: "Mobil Listrik (EV)" },
+  { id: "family", label: "Keluarga 7-Seater" },
 ] as const;
 
 const DIRECT_NAV_LINKS = [
@@ -45,13 +45,13 @@ export function SiteHeader() {
               setMobileOpen(false);
             }}
             className="flex shrink-0 items-center transition-opacity hover:opacity-85"
-            aria-label="Hyundai Indonesia myHyundai Hub Home"
+            aria-label="Beranda myHyundai Hub Hyundai Indonesia"
           >
             <HyundaiOfficialLogo variant="blue" className="h-[22px] w-auto sm:h-[24px]" />
           </Link>
 
-          {/* Exact hyundai.com/id/id Single-Row GNB Navigation */}
-          <nav aria-label="Primary navigation" className="hidden items-center gap-0.5 lg:flex">
+          {/* Single-Row GNB Navigation matching hyundai.com/id/id */}
+          <nav aria-label="Navigasi utama" className="hidden items-center gap-0.5 lg:flex">
             <button
               type="button"
               onClick={() => setMegaOpen((prev) => !prev)}
@@ -106,8 +106,8 @@ export function SiteHeader() {
           </Link>
           <Link
             href="/service"
-            aria-label="Cek Garansi & Suku Cadang 24 Jam"
-            title="Cek Garansi & Suku Cadang 24 Jam"
+            aria-label="Cek Garansi dan Suku Cadang 24 Jam"
+            title="Cek Garansi dan Suku Cadang 24 Jam"
             className="hidden h-[44px] w-[44px] items-center justify-center text-[#000000] transition-colors hover:bg-[#F6F3F2] hover:text-[#002C5F] md:inline-flex"
           >
             <Search className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -125,7 +125,7 @@ export function SiteHeader() {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav-panel"
-            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+            aria-label={mobileOpen ? "Tutup menu navigasi" : "Buka menu navigasi"}
             className="inline-flex h-[44px] w-[44px] items-center justify-center border border-[#D8D8D8] bg-white text-[#000000] transition-colors hover:bg-[#F6F3F2] lg:hidden"
           >
             {mobileOpen ? (
@@ -145,7 +145,7 @@ export function SiteHeader() {
         >
           <div className="mx-auto max-w-[1280px] px-10 py-6">
             <div className="flex items-center justify-between border-b border-[#D8D8D8] pb-3">
-              <div className="flex gap-1" role="tablist" aria-label="Filter models in menu">
+              <div className="flex gap-1" role="tablist" aria-label="Filter model di menu">
                 {MEGA_TABS.map((tab) => (
                   <button
                     key={tab.id}
@@ -156,7 +156,7 @@ export function SiteHeader() {
                     className={`min-h-[40px] px-4 text-sm font-semibold transition-colors ${
                       megaTab === tab.id
                         ? "bg-[#444444] text-white"
-                        : "bg-white text-[#333333] hover:bg-[#F6F3F2] hover:text-[#000000]"
+                        : "bg-white text-[#444444] hover:bg-[#F6F3F2] hover:text-[#000000]"
                     }`}
                   >
                     {tab.label}
@@ -166,8 +166,8 @@ export function SiteHeader() {
               <button
                 type="button"
                 onClick={() => setMegaOpen(false)}
-                aria-label="Close Cari Mobil menu"
-                className="inline-flex h-10 w-10 items-center justify-center text-[#333333] hover:bg-[#F6F3F2] hover:text-[#000000]"
+                aria-label="Tutup menu Cari Mobil"
+                className="inline-flex h-10 w-10 items-center justify-center text-[#444444] hover:bg-[#F6F3F2] hover:text-[#000000]"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -192,11 +192,11 @@ export function SiteHeader() {
                       />
                     </div>
                     <p className="mt-3 text-base font-semibold text-[#000000]">{car.name}</p>
-                    <p className="mt-0.5 text-sm tabular-nums text-[#4A4A4A]">
-                      Dari <strong className="text-[#002C5F]">{car.startingPriceLabel}</strong>
+                    <p className="mt-1 text-sm tabular-nums text-[#444444]">
+                      Mulai <strong className="text-[#002C5F]">{car.startingPriceLabel}</strong>
                     </p>
                   </div>
-                  <div className="mt-3.5 flex gap-2">
+                  <div className="mt-4 flex gap-2">
                     <Link
                       href={car.simHref}
                       onClick={() => setMegaOpen(false)}
@@ -223,7 +223,7 @@ export function SiteHeader() {
       {mobileOpen && (
         <nav
           id="mobile-nav-panel"
-          aria-label="Mobile navigation"
+          aria-label="Navigasi seluler"
           className="border-t border-[#D8D8D8] bg-[#FFFFFF] px-4 py-4 lg:hidden"
         >
           <ul className="flex flex-col gap-1">
@@ -238,7 +238,7 @@ export function SiteHeader() {
                     : "text-[#000000] hover:bg-[#F6F3F2]"
                 }`}
               >
-                Beranda (Hyundai Indonesia)
+                Beranda Hyundai Indonesia
               </Link>
             </li>
             {DIRECT_NAV_LINKS.map((item) => {

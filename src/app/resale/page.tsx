@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { ResalePassportClient } from "@/components/modules/ResalePassportClient";
 
 export const metadata: Metadata = {
-  title: "Trade-In Estimator & Bluelink Battery Passport",
+  title: "Estimasi Trade-In & Bluelink Battery Health Passport",
   description:
-    "Estimate multi-brand trade-in value toward Hyundai NEIRA and inspect an interactive 24/32-module Bluelink Battery and Service Health Passport.",
+    "Hitung estimasi nilai Trade-In multi-merek menuju Hyundai NEIRA dan periksa Bluelink Battery & Service Health Passport 24/32 modul.",
 };
 
 export default function ResalePage() {

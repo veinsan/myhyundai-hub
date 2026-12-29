@@ -28,7 +28,7 @@ export const ENERGY_BENCHMARKS = {
   plnSpkluIdrPerKwh: 2466,
   pertamaxJakartaIdrPerLiter: 15950,
   sourceNote:
-    "PLN R-2/R-3 tariff adjustment (Rp1,699.53/kWh), PLN SPKLU energy rate (Rp2,466/kWh), and Pertamax RON 92 Jakarta benchmark (Rp15,950/L). Expired 2025 PMK 12/2025 PPN DTP (EV) and PPnBM DTP (hybrid) fiscal subsidies are intentionally excluded.",
+    "Acuan tarif listrik PLN R-2/R-3 (Rp1.699,53/kWh), tarif energi SPKLU PLN (Rp2.466/kWh), dan harga Pertamax RON 92 Jakarta (Rp15.950/L). Insentif fiskal PPN DTP (EV) dan PPnBM DTP (hybrid) PMK 12/2025 yang telah berakhir sengaja tidak dimasukkan.",
 } as const;
 
 export const REGIONAL_TAX_PROFILES: RegionalTaxProfile[] = [
@@ -45,14 +45,14 @@ export const REGIONAL_TAX_PROFILES: RegionalTaxProfile[] = [
     firstYearAdminIdr: 675_000,
     annualAdminIdr: 50_000,
     pertamaxPriceIdr: 15_950,
-    legalBasis: "Perda DKI Jakarta No. 1 Tahun 2024 (No regency opsen)",
+    legalBasis: "Perda DKI Jakarta No. 1 Tahun 2024 (Tanpa Opsen Kabupaten/Kota)",
     regionalNote:
-      "DKI Jakarta does not levy 66% opsen because it has no autonomous regencies. Pure BEVs pay 0% PKB and 0% BBNKB (saving Rp58.0M in Year 1 on a Rp400M NJKB).",
+      "DKI Jakarta tidak memungut opsen 66% karena berstatus provinsi satu tingkat. Mobil listrik murni (BEV) dikenakan 0% PKB dan 0% BBNKB (hemat Rp58,0 juta pada Tahun 1 untuk NJKB Rp400 juta).",
   },
   {
     cityId: "bandung",
     cityName: "Bandung",
-    provinceName: "West Java",
+    provinceName: "Jawa Barat",
     pkbBaseRate: 0.0112,
     bbnkbBaseRate: 0.08,
     opsenRate: 0.66,
@@ -62,14 +62,14 @@ export const REGIONAL_TAX_PROFILES: RegionalTaxProfile[] = [
     firstYearAdminIdr: 675_000,
     annualAdminIdr: 50_000,
     pertamaxPriceIdr: 15_950,
-    legalBasis: "Perda Jawa Barat No. 9/2023 + UU HKPD 66% Opsen",
+    legalBasis: "Perda Jawa Barat No. 9/2023 + Opsen 66% UU HKPD",
     regionalNote:
-      "Effective PKB is 1.859% (1.12% x 1.66) and illustrative harmonized BBNKB with 66% opsen is 13.28%. Pure BEVs remain 0% PKB/BBNKB under UU HKPD; 2027 provincial continuation remains subject to regional regulation.",
+      "Tarif PKB efektif menjadi 1,859% (1,12% x 1,66) dan ilustrasi BBNKB efektif beserta opsen 66% mencapai 13,28%. BEV tetap 0% PKB dan BBNKB sesuai UU HKPD, sedangkan kelanjutan 2027 mengikuti Perda provinsi.",
   },
   {
     cityId: "surabaya",
     cityName: "Surabaya",
-    provinceName: "East Java",
+    provinceName: "Jawa Timur",
     pkbBaseRate: 0.012,
     bbnkbBaseRate: 0.08,
     opsenRate: 0.66,
@@ -79,14 +79,14 @@ export const REGIONAL_TAX_PROFILES: RegionalTaxProfile[] = [
     firstYearAdminIdr: 675_000,
     annualAdminIdr: 50_000,
     pertamaxPriceIdr: 15_950,
-    legalBasis: "Perda Jawa Timur No. 8/2023 + UU HKPD 66% Opsen",
+    legalBasis: "Perda Jawa Timur No. 8/2023 + Opsen 66% UU HKPD",
     regionalNote:
-      "Effective PKB is 1.992% (1.20% x 1.66) with 66% regency/city opsen split at Samsat. Hybrids and petrol models pay full regional taxes while pure BEVs pay 0% PKB/BBNKB.",
+      "Tarif PKB efektif sebesar 1,992% (1,20% x 1,66) dengan pembagian opsen kabupaten/kota 66% langsung di Samsat. Mobil hybrid dan bensin membayar pajak daerah penuh, sedangkan BEV tetap 0% PKB dan BBNKB.",
   },
   {
     cityId: "semarang",
     cityName: "Semarang",
-    provinceName: "Central Java",
+    provinceName: "Jawa Tengah",
     pkbBaseRate: 0.0105,
     bbnkbBaseRate: 0.08,
     opsenRate: 0.66,
@@ -96,9 +96,9 @@ export const REGIONAL_TAX_PROFILES: RegionalTaxProfile[] = [
     firstYearAdminIdr: 675_000,
     annualAdminIdr: 50_000,
     pertamaxPriceIdr: 15_950,
-    legalBasis: "Perda Jawa Tengah No. 12/2023 + UU HKPD 66% Opsen",
+    legalBasis: "Perda Jawa Tengah No. 12/2023 + Opsen 66% UU HKPD",
     regionalNote:
-      "Effective PKB is 1.743% (1.05% x 1.66). Central Java enforces 0% PKB and 0% BBNKB for pure BEVs under UU HKPD; future regional adjustments remain subject to provincial Perda.",
+      "Tarif PKB efektif sebesar 1,743% (1,05% x 1,66). Jawa Tengah memberlakukan 0% PKB dan 0% BBNKB untuk BEV berdasarkan UU HKPD; penyesuaian tahun berikutnya mengikuti Perda daerah.",
   },
   {
     cityId: "yogyakarta",
@@ -113,14 +113,14 @@ export const REGIONAL_TAX_PROFILES: RegionalTaxProfile[] = [
     firstYearAdminIdr: 675_000,
     annualAdminIdr: 50_000,
     pertamaxPriceIdr: 15_950,
-    legalBasis: "Perda DIY No. 11/2023 + UU HKPD 66% Opsen",
+    legalBasis: "Perda DIY No. 11/2023 + Opsen 66% UU HKPD",
     regionalNote:
-      "Effective PKB is 1.494% (0.90% x 1.66). Even with DIY's lower base PKB, 5-year regional taxes on fossil hybrids exceed Rp56M compared to zero PKB/BBNKB on BEVs.",
+      "Tarif PKB efektif sebesar 1,494% (0,90% x 1,66). Meski tarif dasar PKB DIY lebih rendah, total pajak daerah 5 tahun mobil hybrid tetap melampaui Rp56 juta dibandingkan 0% PKB/BBNKB pada BEV.",
   },
   {
     cityId: "makassar",
     cityName: "Makassar",
-    provinceName: "South Sulawesi",
+    provinceName: "Sulawesi Selatan",
     pkbBaseRate: 0.0105,
     bbnkbBaseRate: 0.07,
     opsenRate: 0.66,
@@ -130,9 +130,9 @@ export const REGIONAL_TAX_PROFILES: RegionalTaxProfile[] = [
     firstYearAdminIdr: 675_000,
     annualAdminIdr: 50_000,
     pertamaxPriceIdr: 16_250,
-    legalBasis: "Perda Sulawesi Selatan No. 1/2024 + UU HKPD 66% Opsen",
+    legalBasis: "Perda Sulawesi Selatan No. 1/2024 + Opsen 66% UU HKPD",
     regionalNote:
-      "South Sulawesi sets 7% base BBNKB plus 66% opsen (11.62% effective) and 1.05% base PKB plus 66% opsen (1.743% effective). Pertamax benchmark includes outer-Java zone adjustment.",
+      "Sulawesi Selatan menerapkan BBNKB dasar 7% ditambah opsen 66% (efektif 11,62%) dan PKB dasar 1,05% ditambah opsen 66% (efektif 1,743%). Acuan Pertamax sudah memuat penyesuaian zona luar Jawa.",
   },
 ];
 

@@ -499,13 +499,13 @@ export function VehicleStageCanvas({
 
   const povLabel =
     cameraPreset === "pov-driver"
-      ? "Driver POV (RHD Right Seat)"
+      ? "POV Pengemudi (Kursi Kanan / RHD)"
       : cameraPreset === "pov-front-passenger"
-        ? "Front Passenger POV (Left Seat)"
+        ? "POV Penumpang Depan (Kursi Kiri)"
         : cameraPreset === "pov-row2"
-          ? "Row 2 Passenger POV"
+          ? "POV Penumpang Baris 2"
           : cameraPreset === "pov-row3"
-            ? "Row 3 Passenger POV"
+            ? "POV Penumpang Baris 3"
             : null;
 
   return (
@@ -770,18 +770,18 @@ export function VehicleStageCanvas({
       {(loading || failed) && (
         <div
           role="status"
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border border-[#D8D8D8] bg-[#FFFFFF] px-4 py-2 text-sm text-[#333333]"
+          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 border border-[#D8D8D8] bg-[#FFFFFF] px-4 py-2 text-sm text-[#444444]"
         >
           {failed
-            ? "The 3D model could not be loaded. Refresh the page to try again."
-            : "Loading 3D model..."}
+            ? "Model 3D gagal dimuat. Muat ulang halaman untuk mencoba kembali."
+            : "Memuat model 3D..."}
         </div>
       )}
 
       {/* Top-Left Interior POV Indicator Banner */}
       {povLabel && (
         <div className="pointer-events-none absolute left-3 top-3 border border-[#002C5F] bg-[#002C5F] px-3.5 py-1.5 text-xs font-semibold text-white">
-          {povLabel} &middot; Eye-Only Gaze Locked Inside Cabin
+          {povLabel} &middot; Gerak Kamera Terkunci di Dalam Kabin
         </div>
       )}
 
@@ -796,7 +796,7 @@ export function VehicleStageCanvas({
             onClick={() => setPovGlanceDegrees(54)}
             className="min-h-[36px] whitespace-nowrap px-3.5 font-semibold text-[#002C5F] transition-colors hover:bg-[#F6F3F2]"
           >
-            &larr; Look Left
+            &larr; Lihat Kiri
           </button>
           <button
             type="button"
@@ -805,13 +805,13 @@ export function VehicleStageCanvas({
               povTargetPitchRef.current = -0.08;
             }}
             className="min-h-[36px] whitespace-nowrap border-x border-[#D8D8D8] px-3.5 font-semibold tabular-nums text-[#000000] transition-colors hover:bg-[#F6F3F2]"
-            title="Reset gaze straight ahead"
+            title="Kembalikan pandangan lurus ke depan"
           >
             {Math.abs(povYawDeg) <= 4
-              ? "Center (0°)"
+              ? "Tengah (0°)"
               : povYawDeg > 0
-                ? `Left ${povYawDeg}°`
-                : `Right ${Math.abs(povYawDeg)}°`}
+                ? `Kiri ${povYawDeg}°`
+                : `Kanan ${Math.abs(povYawDeg)}°`}
           </button>
           <button
             type="button"
@@ -828,21 +828,21 @@ export function VehicleStageCanvas({
             onClick={() => setPovGlanceDegrees(-54)}
             className="min-h-[36px] whitespace-nowrap border-l border-[#D8D8D8] px-3.5 font-semibold text-[#002C5F] transition-colors hover:bg-[#F6F3F2]"
           >
-            Look Right &rarr;
+            Lihat Kanan &rarr;
           </button>
         </div>
       )}
 
       {/* Bottom architectural HUD scale caption (exterior & cutaway views) */}
       {!inPov && (
-        <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 border border-[#D8D8D8] bg-[#FFFFFF]/95 px-3.5 py-2 text-xs text-[#333333]">
+        <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 border border-[#D8D8D8] bg-[#FFFFFF]/95 px-3.5 py-2 text-xs text-[#444444]">
           <span className="font-semibold text-[#002C5F]">{vehicle.name}</span>
           <span className="tabular-nums">
-            L {vehicle.dimensionsMm.length} x W {vehicle.dimensionsMm.width} x H {vehicle.dimensionsMm.height} mm
+            P {vehicle.dimensionsMm.length} x L {vehicle.dimensionsMm.width} x T {vehicle.dimensionsMm.height} mm
           </span>
           {occupants.length > 0 && (
             <span className="font-semibold tabular-nums text-[#002C5F]">
-              {occupants.length} Occupants ({occupantDisplayStyle === "silhouette" ? "Silhouette" : "Realistic"})
+              {occupants.length} Penumpang ({occupantDisplayStyle === "silhouette" ? "Siluet X-Ray" : "3D Realistis"})
             </span>
           )}
         </div>

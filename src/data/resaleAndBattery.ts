@@ -37,7 +37,7 @@ export interface BatteryPassportRecord {
   overallSohPercent: number;
   verifiedOdometerKm: number;
   lastTelemetrySync: string;
-  rvgEligibility: "Eligible (Tier A)" | "Eligible After 1 Module Service";
+  rvgEligibility: "Memenuhi Syarat (Tier A)" | "Memenuhi Syarat Setelah Servis 1 Modul";
   rvgSummaryNote: string;
   modules: BatteryModuleTelemetry[];
   serviceLogs: ServiceLogEntry[];
@@ -83,17 +83,17 @@ export const BATTERY_PASSPORTS: BatteryPassportRecord[] = [
   {
     id: "neira-demo-passport",
     passportCode: "HMID-BL-NR26-0412",
-    vehicleLabel: "Hyundai NEIRA Prime (51.4 kWh)",
+    vehicleLabel: "Hyundai NEIRA Prime (51,4 kWh)",
     modelYear: 2026,
-    batteryArchitecture: "32-Module Serviceable Nickel-Based Pack (HMMI / HLI Ecosystem)",
+    batteryArchitecture: "Paket Baterai Nikel Modular 32 Modul (HMMI / HLI)",
     moduleCount: 32,
     packCapacityKwh: 51.4,
     overallSohPercent: 96.4,
     verifiedOdometerKm: 18_420,
-    lastTelemetrySync: "2026-12-27 09:15 WIB (Simulated Bluelink Snapshot)",
-    rvgEligibility: "Eligible (Tier A)",
+    lastTelemetrySync: "27 Des 2026 09.15 WIB (Simulasi Snapshot Bluelink)",
+    rvgEligibility: "Memenuhi Syarat (Tier A)",
     rvgSummaryNote:
-      "Qualifies for Hyundai Promise certified resale and capped Resale Value Guarantee (RVG) under 100% official dealer maintenance compliance.",
+      "Memenuhi syarat penjualan kembali tersertifikasi Hyundai Promise dan Capped Resale Value Guarantee (RVG) berkat kepatuhan servis resmi 100%.",
     modules: buildModules(32, 96.4, {
       14: { soh: 93.8, temp: 33, cost: 22_000_000 },
       27: { soh: 94.1, temp: 32, cost: 22_000_000 },
@@ -101,18 +101,18 @@ export const BATTERY_PASSPORTS: BatteryPassportRecord[] = [
     serviceLogs: [
       {
         id: "srv-nr-1",
-        date: "2026-05-14",
+        date: "14 Mei 2026",
         odometerKm: 5_110,
-        dealerName: "Hyundai Simprug Jakarta (Official HMID)",
-        serviceType: "1st Periodic EV Inspection + BMS Firmware Calibration",
+        dealerName: "Hyundai Simprug Jakarta (Resmi HMID)",
+        serviceType: "Inspeksi EV Pertama + Kalibrasi Firmware BMS",
         verifiedByBluelink: true,
       },
       {
         id: "srv-nr-2",
-        date: "2026-11-19",
+        date: "19 Nov 2026",
         odometerKm: 16_890,
-        dealerName: "Hyundai Kebon Jeruk Jakarta (Official HMID)",
-        serviceType: "15,000 km Maintenance + Brake Fluid & Cooling Loop Check",
+        dealerName: "Hyundai Kebon Jeruk Jakarta (Resmi HMID)",
+        serviceType: "Servis Berkala 15.000 km + Cek Minyak Rem & Pendingin",
         verifiedByBluelink: true,
       },
     ],
@@ -120,17 +120,17 @@ export const BATTERY_PASSPORTS: BatteryPassportRecord[] = [
   {
     id: "ioniq5-demo-passport",
     passportCode: "HMID-BL-IQ23-2189",
-    vehicleLabel: "Hyundai IONIQ 5 Signature Long Range (72.6 kWh)",
+    vehicleLabel: "Hyundai IONIQ 5 Signature Long Range (72,6 kWh)",
     modelYear: 2023,
-    batteryArchitecture: "24-Module High-Voltage E-GMP Pack",
+    batteryArchitecture: "Paket Tegangan Tinggi E-GMP 24 Modul",
     moduleCount: 24,
     packCapacityKwh: 72.6,
     overallSohPercent: 91.2,
     verifiedOdometerKm: 54_800,
-    lastTelemetrySync: "2026-12-26 17:40 WIB (Simulated Bluelink Snapshot)",
-    rvgEligibility: "Eligible After 1 Module Service",
+    lastTelemetrySync: "26 Des 2026 17.40 WIB (Simulasi Snapshot Bluelink)",
+    rvgEligibility: "Memenuhi Syarat Setelah Servis 1 Modul",
     rvgSummaryNote:
-      "Module #17 shows accelerated wear (78.4% SoH). Replacing only Module #17 costs an estimated Rp28M instead of Rp350M for a full pack, restoring pack health to 92.8%.",
+      "Modul #17 menunjukkan penurunan lebih cepat (78,4% SoH). Mengganti Modul #17 saja diperkirakan memakan biaya Rp28 jt alih-alih Rp350 jt untuk paket penuh, lalu memulihkan kesehatan baterai ke 92,8%.",
     modules: buildModules(24, 92.4, {
       9: { soh: 86.2, temp: 34, cost: 26_000_000 },
       17: { soh: 78.4, temp: 37, cost: 28_000_000 },
@@ -138,26 +138,26 @@ export const BATTERY_PASSPORTS: BatteryPassportRecord[] = [
     serviceLogs: [
       {
         id: "srv-iq-1",
-        date: "2024-03-08",
+        date: "08 Mar 2024",
         odometerKm: 15_200,
-        dealerName: "Hyundai BSD City (Official HMID)",
-        serviceType: "15,000 km EV Service + ICCU Recall Inspection",
+        dealerName: "Hyundai BSD City (Resmi HMID)",
+        serviceType: "Servis EV 15.000 km + Inspeksi Recall ICCU",
         verifiedByBluelink: true,
       },
       {
         id: "srv-iq-2",
-        date: "2025-02-17",
+        date: "17 Feb 2025",
         odometerKm: 31_450,
-        dealerName: "Hyundai BSD City (Official HMID)",
-        serviceType: "30,000 km EV Service + Low-Conductivity Coolant Flush",
+        dealerName: "Hyundai BSD City (Resmi HMID)",
+        serviceType: "Servis EV 30.000 km + Penggantian Cairan Pendingin",
         verifiedByBluelink: true,
       },
       {
         id: "srv-iq-3",
-        date: "2026-06-22",
+        date: "22 Jun 2026",
         odometerKm: 48_900,
-        dealerName: "Hyundai Pondok Indah (Official HMID)",
-        serviceType: "45,000 km Inspection + Bluelink Cell Balance Audit",
+        dealerName: "Hyundai Pondok Indah (Resmi HMID)",
+        serviceType: "Inspeksi 45.000 km + Audit Keseimbangan Sel Bluelink",
         verifiedByBluelink: true,
       },
     ],
@@ -169,24 +169,29 @@ export const BATTERY_COST_COMPARISON = {
   modularMaxIdr: 40_000_000,
   fullPackMinIdr: 300_000_000,
   fullPackMaxIdr: 400_000_000,
-  historicalIoniq5DropLabel: "40% - 57% used value drop observed on early Ioniq 5 units without transparent battery health proof",
+  historicalIoniq5DropLabel:
+    "penurunan harga bekas sebesar 40%-57% pada unit awal IONIQ 5 yang tidak disertai bukti kesehatan baterai",
 } as const;
 
 export const CAPPED_RVG_GOVERNANCE_RULES = [
   {
-    criterion: "Service Compliance",
-    requirement: "100% periodic maintenance logged at authorized HMID dealers and synced to Bluelink.",
+    criterion: "Kepatuhan Servis Berkala",
+    requirement:
+      "100% perawatan berkala dilakukan di dealer resmi HMID dan tersinkronisasi dengan Bluelink.",
   },
   {
-    criterion: "Battery Health Floor",
-    requirement: "Verified Bluelink overall SoH >= 85% at trade-in inspection (or single-module refurbishment prior to resale).",
+    criterion: "Batas Kesehatan Baterai",
+    requirement:
+      "Skor SoH total terverifikasi Bluelink minimal 85% saat inspeksi Trade-In (atau perbaikan satu modul sebelum penjualan kembali).",
   },
   {
-    criterion: "Capped Liability Reserve",
-    requirement: "HMID caps guaranteed buyback exposure per cohort using actuarial resale reserves and Hyundai Promise reconditioning.",
+    criterion: "Cadangan Risiko Terukur (Capped Liability)",
+    requirement:
+      "HMID membatasi eksposur buyback per angkatan kendaraan melalui cadangan aktuaria dan rekondisi Hyundai Promise.",
   },
   {
-    criterion: "Odometers & Accident History",
-    requirement: "Tamper-checked Bluelink odometer telemetry with zero structural frame or flood immersion records.",
+    criterion: "Keaslian Odometer & Bebas Insiden Berat",
+    requirement:
+      "Telemetri odometer Bluelink terverifikasi bebas manipulasi serta tanpa riwayat kerusakan rangka atau terendam banjir.",
   },
 ] as const;

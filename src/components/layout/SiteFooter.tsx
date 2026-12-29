@@ -8,17 +8,17 @@ export function SiteFooter() {
   return (
     <footer className="bg-[#1C1B1B] text-white">
       <div className="mx-auto max-w-[1280px] px-4 py-14 md:px-10">
-        <div className="flex flex-col justify-between gap-10 border-b border-[#3A3A3A] pb-10 lg:flex-row lg:items-start">
+        <div className="flex flex-col justify-between gap-10 border-b border-[#444444] pb-10 lg:flex-row lg:items-start">
           <div className="max-w-md">
             <HyundaiOfficialLogo variant="white" className="h-[22px] w-auto" />
-            <p className="mt-4 text-sm leading-relaxed text-[#D4D4D4]">
-              Pre-sale evaluation &amp; ownership hub prototype built for the 28th Indonesia Accounting Fair (IAF) Business Case Competition. Refines hyundai.com/id/id with 3D cabin &amp; POV simulation, EV/Hybrid powertrain energy flow, regional tax transparency, and nearest showroom availability.
+            <p className="mt-4 text-sm leading-relaxed text-[#D8D8D8]">
+              Prototipe evaluasi pre-sale dan kepemilikan untuk 28th Indonesia Accounting Fair (IAF) Business Case Competition. Menyempurnakan hyundai.com/id/id dengan simulasi kabin 3D dan POV, aliran energi Powertrain EV/Hybrid, transparansi pajak daerah, serta ketersediaan dealer terdekat.
             </p>
-            <p className="mt-4 text-sm text-[#D4D4D4]">
-              HMID 24h Call Center:{" "}
+            <p className="mt-4 text-sm text-[#D8D8D8]">
+              Call Center HMID 24 Jam:{" "}
               <a
                 href={HMID_OFFICIAL_CALL_CENTER.href}
-                className="font-semibold text-white hover:underline"
+                className="font-semibold tabular-nums text-white hover:underline"
               >
                 {HMID_OFFICIAL_CALL_CENTER.number}
               </a>
@@ -27,32 +27,32 @@ export function SiteFooter() {
 
           <div className="grid grid-cols-2 gap-8 text-sm sm:grid-cols-3">
             <div>
-              <h2 className="font-semibold text-white">Pre-Sale Evaluators</h2>
-              <ul className="mt-3.5 space-y-2.5 text-[#D4D4D4]">
+              <h2 className="font-semibold text-white">Evaluasi Pre-Sale</h2>
+              <ul className="mt-3.5 space-y-2.5 text-[#D8D8D8]">
                 <li>
                   <Link href="/cabin" className="hover:text-white hover:underline">
-                    3D Cabin, Family &amp; POV
+                    Kabin 3D, Keluarga &amp; POV
                   </Link>
                 </li>
                 <li>
                   <Link href="/powertrain" className="hover:text-white hover:underline">
-                    3D Powertrain &amp; Hybrid Sim
+                    Simulasi Powertrain 3D
                   </Link>
                 </li>
                 <li>
                   <Link href="/tco" className="hover:text-white hover:underline">
-                    5-Year TCO &amp; Opsen Tax
+                    TCO 5 Tahun &amp; Opsen Pajak
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h2 className="font-semibold text-white">Showroom &amp; Care</h2>
-              <ul className="mt-3.5 space-y-2.5 text-[#D4D4D4]">
+              <h2 className="font-semibold text-white">Dealer &amp; Perlindungan</h2>
+              <ul className="mt-3.5 space-y-2.5 text-[#D8D8D8]">
                 <li>
                   <Link href="/dealers" className="hover:text-white hover:underline">
-                    Nearest Dealer &amp; Warranty
+                    Dealer Terdekat &amp; Garansi
                   </Link>
                 </li>
                 <li>
@@ -69,15 +69,15 @@ export function SiteFooter() {
             </div>
 
             <div className="col-span-2 sm:col-span-1">
-              <h2 className="font-semibold text-white">Privacy &amp; Compliance</h2>
-              <p className="mt-3.5 leading-relaxed text-[#D4D4D4]">
-                No personal data (name, phone, email, NIK) is collected in this prototype, aligned with UU PDP No. 27/2022.
+              <h2 className="font-semibold text-white">Privasi &amp; Kepatuhan</h2>
+              <p className="mt-3.5 leading-relaxed text-[#D8D8D8]">
+                Prototipe ini tidak mengumpulkan data pribadi (nama, nomor ponsel, email, atau NIK) sesuai prinsip UU PDP No. 27 Tahun 2022.
               </p>
             </div>
           </div>
         </div>
 
-        <div className="mt-6 flex flex-col justify-between gap-4 text-xs text-[#CCCCCC] md:flex-row md:items-center">
+        <div className="mt-6 flex flex-col justify-between gap-4 text-sm text-[#D8D8D8] md:flex-row md:items-center">
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             <Link href="/" className="hover:text-white">
               Beranda
@@ -98,8 +98,8 @@ export function SiteFooter() {
               myHyundaiCare
             </Link>
           </div>
-          <p className="tabular-nums">
-            &copy; {year} myHyundai Hub (28th IAF BCC Academic Prototype &middot; Not an official HMID transactional site).
+          <p className="text-xs tabular-nums text-[#B7B7B7]">
+            &copy; {year} myHyundai Hub (Prototipe Akademik 28th IAF BCC &middot; Bukan situs transaksi resmi HMID).
           </p>
         </div>
       </div>

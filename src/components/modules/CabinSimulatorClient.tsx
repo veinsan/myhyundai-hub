@@ -39,7 +39,7 @@ import {
   type SeatConfiguration,
   type VehicleSpec,
 } from "@/data/vehicles";
-import { formatIdr } from "@/lib/format";
+import { formatIdr, formatNumber } from "@/lib/format";
 
 const VehicleStageCanvas = dynamic(
   () =>
@@ -49,10 +49,10 @@ const VehicleStageCanvas = dynamic(
     loading: () => (
       <div className="flex h-[480px] w-full flex-col items-center justify-center border border-[#D8D8D8] bg-[#F6F3F2] px-6 text-center sm:h-[560px]">
         <p className="text-base font-semibold text-[#002C5F]">
-          Initializing 3D Showroom &amp; Family Simulator
+          Menyiapkan Studio Kabin 3D &amp; Simulasi Keluarga
         </p>
-        <p className="mt-1.5 text-sm text-[#4A4A4A]">
-          Loading Blender GLB model, realistic seated family, and POV camera rig
+        <p className="mt-1.5 text-sm text-[#444444]">
+          Memuat model Blender GLB, figur penumpang, dan kamera POV
         </p>
       </div>
     ),
@@ -124,7 +124,7 @@ export function CabinSimulatorClient() {
           prev.filter((id) => FAMILY_OCCUPANTS.find((o) => o.id === id)?.row !== 3)
         );
         setInterlockNotice(
-          `${nextVehicle.name} is a 5-seater (2-row) vehicle. Row 3 family members were removed; switch to 7-seat Hyundai NEIRA to test Row 3.`
+          `${nextVehicle.name} berkapasitas 5 penumpang (2 baris). Penumpang Baris 3 dilepas otomatis; pilih Hyundai NEIRA 7-seater untuk menguji Baris 3.`
         );
       }
     }
@@ -145,14 +145,16 @@ export function CabinSimulatorClient() {
     if (displaced.length > 0) {
       setSelectedOccupantIds((prev) => prev.filter((id) => !displaced.includes(id)));
       setInterlockNotice(
-        `${displaced.length} family member(s) in folded seat row(s) were automatically unseated for safety.`
+        `${displaced.length} anggota keluarga pada baris kursi yang dilipat diturunkan otomatis demi keselamatan.`
       );
     }
   };
 
   const handleCameraPresetChange = (nextPreset: CameraPreset) => {
     if (nextPreset === "pov-row3" && profile.rows < 3) {
-      setInterlockNotice(`${vehicle.name} has 2 rows only. Switch to NEIRA or STARGAZER for Row 3 POV.`);
+      setInterlockNotice(
+        `${vehicle.name} hanya memiliki 2 baris kursi. Pilih NEIRA atau STARGAZER untuk mencoba POV Baris 3.`
+      );
       return;
     }
     if (nextPreset === "pov-row3" && effectiveSeatConfig !== "all-up") {
@@ -175,17 +177,17 @@ export function CabinSimulatorClient() {
 
     if (occ.row === 3 && profile.rows < 3) {
       setInterlockNotice(
-        `${vehicle.name} has 2 seat rows (5 seats max). Switch to Hyundai NEIRA or STARGAZER Cartenz to seat ${occ.label} in Row 3.`
+        `${vehicle.name} hanya memiliki 2 baris kursi (maksimal 5 penumpang). Pilih Hyundai NEIRA atau STARGAZER Cartenz untuk mendudukkan ${occ.label} di Baris 3.`
       );
       return;
     }
 
     if (occ.row === 3 && effectiveSeatConfig !== "all-up") {
       setSeatConfig("all-up");
-      setInterlockNotice(`Row 3 automatically unfolded upright to seat ${occ.label}.`);
+      setInterlockNotice(`Kursi Baris 3 ditegakkan otomatis untuk ${occ.label}.`);
     } else if (occ.row === 2 && effectiveSeatConfig === "row2-3-folded") {
       setSeatConfig(profile.rows === 3 ? "row3-folded" : "all-up");
-      setInterlockNotice(`Row 2 automatically unfolded upright to seat ${occ.label}.`);
+      setInterlockNotice(`Kursi Baris 2 ditegakkan otomatis untuk ${occ.label}.`);
     }
 
     setSelectedOccupantIds((prev) => [...prev, occ.id]);
@@ -206,7 +208,7 @@ export function CabinSimulatorClient() {
 
     if (validOccupants.length < preset.occupantIds.length) {
       setInterlockNotice(
-        `Applied ${preset.label} adjusted for 5-seat ${vehicle.name} (Row 3 passengers require 7-seat NEIRA or STARGAZER Cartenz).`
+        `Skenario ${preset.label} disesuaikan untuk ${vehicle.name} (5 penumpang). Penumpang Baris 3 memerlukan NEIRA atau STARGAZER Cartenz 7-seater.`
       );
     }
 
@@ -267,34 +269,33 @@ export function CabinSimulatorClient() {
 
   const fitVerdict = hasOverflow
     ? effectiveSeatConfig === "all-up" && profile.rows === 3
-      ? "Cargo overflow behind Row 3. Fold Row 3 (max 5 passengers) or move soft bags to the 22 L EV frunk."
+      ? "Kargo melebihi ruang di belakang Baris 3. Lipat Baris 3 (maks. 5 penumpang) atau pindahkan tas kecil ke frunk EV 22 L."
       : effectiveSeatConfig !== "row2-3-folded"
-        ? "Cargo exceeds active bay footprint. Fold the next seat row or remove an item."
-        : "Load exceeds maximum internal bay capacity. Remove one or more items."
+        ? "Muatan melebihi area bagasi aktif. Lipat baris kursi berikutnya atau kurangi barang."
+        : "Muatan melampaui kapasitas maksimum bagasi. Kurangi satu atau beberapa barang."
     : usedLiters === 0
-      ? `${activeOccupants.length} family member(s) seated. Add luggage to test real trunk fit.`
+      ? `${activeOccupants.length} anggota keluarga duduk di kabin. Tambahkan barang untuk menguji kapasitas bagasi.`
       : utilizationPct >= 82
-        ? `Tight fit with ${activeOccupants.length} passenger(s) onboard. All cargo fits inside the bay.`
-        : `Fits comfortably with ${activeOccupants.length} family member(s) and spare clearance remaining.`;
+        ? `Ruang cukup padat dengan ${activeOccupants.length} penumpang. Seluruh barang tetap muat di dalam bagasi.`
+        : `Muat dengan lega bersama ${activeOccupants.length} anggota keluarga dan masih tersisa ruang cadangan.`;
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-10 md:px-10">
-      {/* Header & Single-Line Vehicle Switcher (FIXED: stays strictly on 1 clean line!) */}
+      {/* Header & Single-Line Vehicle Switcher */}
       <div className="flex flex-col justify-between gap-6 border-b border-[#D8D8D8] pb-8 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
           <h1 className="text-[2rem] font-semibold leading-tight text-[#000000]">
-            3D Cabin, Family &amp; Driver POV Simulator
+            Simulasi Kabin 3D, Keluarga &amp; POV Pengemudi
           </h1>
-          <p className="mt-2.5 text-base leading-relaxed text-[#333333]">
-            Seat your real family inside Blender-built Hyundai models, switch into first-person Driver &amp; Passenger POV, fold Rows 2 and 3, and verify luggage fit before visiting a dealer.
+          <p className="mt-2.5 text-base leading-relaxed text-[#444444]">
+            Tempatkan anggota keluarga di dalam model Hyundai 3D, masuk ke sudut pandang POV pengemudi dan penumpang, lipat kursi Baris 2 serta Baris 3, lalu uji kapasitas bagasi sebelum datang ke dealer.
           </p>
         </div>
 
-        {/* Single unbroken horizontal row with scroll safety on ultra-narrow screens */}
         <div
           className="flex shrink-0 flex-nowrap overflow-x-auto border border-[#D8D8D8] bg-white"
           role="tablist"
-          aria-label="Choose 3D vehicle"
+          aria-label="Pilih kendaraan 3D"
         >
           {SIMULATOR_VEHICLES.map((v, idx) => {
             const selected = v.id === vehicle.id;
@@ -310,7 +311,7 @@ export function CabinSimulatorClient() {
                 } ${
                   selected
                     ? "bg-[#002C5F] text-white"
-                    : "bg-white text-[#333333] hover:bg-[#F6F3F2] hover:text-[#000000]"
+                    : "bg-white text-[#444444] hover:bg-[#F6F3F2] hover:text-[#000000]"
                 }`}
               >
                 {v.name.replace("Hyundai ", "")} ({v.seats}P)
@@ -324,7 +325,7 @@ export function CabinSimulatorClient() {
       <div className="mt-6 border border-[#D8D8D8] bg-[#F6F3F2] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold text-[#002C5F]">
-            One-Click Indonesian Family Simulation Presets
+            Skenario Cepat Perjalanan Keluarga Indonesia
           </p>
           <button
             type="button"
@@ -333,10 +334,10 @@ export function CabinSimulatorClient() {
               setSelectedCargoIds([]);
               setInterlockNotice(null);
             }}
-            className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#B7B7B7] bg-white px-3.5 text-sm font-medium text-[#333333] hover:border-[#000000] hover:text-[#000000]"
+            className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#B7B7B7] bg-white px-3.5 text-sm font-medium text-[#444444] hover:border-[#000000] hover:text-[#000000]"
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            Reset to Driver Only
+            Reset ke Pengemudi Saja
           </button>
         </div>
         <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -348,7 +349,7 @@ export function CabinSimulatorClient() {
               className="flex flex-col border border-[#D8D8D8] bg-white p-4 text-left transition-colors hover:border-[#002C5F]"
             >
               <span className="text-sm font-semibold text-[#000000]">{preset.label}</span>
-              <span className="mt-1.5 text-sm leading-snug text-[#4A4A4A]">{preset.subtitle}</span>
+              <span className="mt-1.5 text-sm leading-relaxed text-[#444444]">{preset.subtitle}</span>
             </button>
           ))}
         </div>
@@ -363,17 +364,17 @@ export function CabinSimulatorClient() {
         </div>
       )}
 
-      {/* Main 2-Column Equal-Height Aligned Simulator Grid (FIXED: clean bottom alignment!) */}
+      {/* Main 2-Column Equal-Height Aligned Simulator Grid */}
       <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch">
         {/* Left Control Column */}
         <div className="flex flex-col gap-6 lg:col-span-5">
           {/* Seat Configuration Panel */}
-          <section className="border border-[#D8D8D8] bg-[#FFFFFF] p-5">
-            <h2 className="text-[1.125rem] font-semibold text-[#000000]">
-              Seat Folding Configuration
+          <section className="border border-[#D8D8D8] bg-[#FFFFFF] p-6">
+            <h2 className="text-lg font-semibold text-[#000000]">
+              Konfigurasi Pelipatan Kursi
             </h2>
-            <p className="mt-1 text-sm text-[#4A4A4A]">
-              Animated seat backrests automatically coordinate with seated family members.
+            <p className="mt-1 text-sm text-[#444444]">
+              Sandaran kursi 3D otomatis menyesuaikan posisi duduk anggota keluarga.
             </p>
 
             <div className="mt-4 grid grid-cols-1 gap-2.5">
@@ -388,10 +389,10 @@ export function CabinSimulatorClient() {
                 }`}
               >
                 <span className="font-semibold">
-                  {profile.rows === 3 ? "All 3 Rows Up" : "All 2 Rows Up"}
+                  {profile.rows === 3 ? "Semua 3 Baris Tegak" : "Semua 2 Baris Tegak"}
                 </span>
                 <span className="text-sm tabular-nums">
-                  {profile.seatsByConfig["all-up"]} seats &middot; {vehicle.cargoLiters.allUp} L
+                  {profile.seatsByConfig["all-up"]} kursi &middot; {vehicle.cargoLiters.allUp} L
                 </span>
               </button>
 
@@ -406,9 +407,9 @@ export function CabinSimulatorClient() {
                       : "border-[#D8D8D8] bg-white text-[#000000] hover:bg-[#F6F3F2]"
                   }`}
                 >
-                  <span className="font-semibold">Row 3 Folded Flat</span>
+                  <span className="font-semibold">Baris 3 Dilipat Rata</span>
                   <span className="text-sm tabular-nums">
-                    {profile.seatsByConfig["row3-folded"]} seats &middot; {vehicle.cargoLiters.row3Folded} L
+                    {profile.seatsByConfig["row3-folded"]} kursi &middot; {vehicle.cargoLiters.row3Folded} L
                   </span>
                 </button>
               )}
@@ -424,17 +425,17 @@ export function CabinSimulatorClient() {
                 }`}
               >
                 <span className="font-semibold">
-                  {profile.rows === 3 ? "Rows 2 & 3 Folded Flat" : "Row 2 Folded Flat"}
+                  {profile.rows === 3 ? "Baris 2 & 3 Dilipat Rata" : "Baris 2 Dilipat Rata"}
                 </span>
                 <span className="text-sm tabular-nums">
-                  {profile.seatsByConfig["row2-3-folded"]} seats &middot;{" "}
-                  {vehicle.cargoLiters.row23Folded.toLocaleString("en-US")} L
+                  {profile.seatsByConfig["row2-3-folded"]} kursi &middot;{" "}
+                  {formatNumber(vehicle.cargoLiters.row23Folded)} L
                 </span>
               </button>
             </div>
           </section>
 
-          {/* Tabbed Family Occupants & Cargo Picker (flex-1 keeps bottom edge flush with right column!) */}
+          {/* Tabbed Family Occupants & Cargo Picker */}
           <section className="flex flex-1 flex-col border border-[#D8D8D8] bg-[#FFFFFF]">
             <div className="grid grid-cols-2 border-b border-[#D8D8D8]" role="tablist">
               <button
@@ -445,11 +446,11 @@ export function CabinSimulatorClient() {
                 className={`inline-flex min-h-[48px] items-center justify-center gap-2 text-sm font-semibold transition-colors ${
                   activeControlTab === "family"
                     ? "bg-[#444444] text-white"
-                    : "bg-[#F6F3F2] text-[#333333] hover:text-[#000000]"
+                    : "bg-[#F6F3F2] text-[#444444] hover:text-[#000000]"
                 }`}
               >
                 <Users className="h-4 w-4" aria-hidden="true" />
-                Family ({activeOccupants.length}/{vehicle.seats})
+                Keluarga ({activeOccupants.length}/{vehicle.seats})
               </button>
               <button
                 type="button"
@@ -459,21 +460,20 @@ export function CabinSimulatorClient() {
                 className={`inline-flex min-h-[48px] items-center justify-center gap-2 text-sm font-semibold transition-colors ${
                   activeControlTab === "cargo"
                     ? "bg-[#444444] text-white"
-                    : "bg-[#F6F3F2] text-[#333333] hover:text-[#000000]"
+                    : "bg-[#F6F3F2] text-[#444444] hover:text-[#000000]"
                 }`}
               >
                 <Box className="h-4 w-4" aria-hidden="true" />
-                Cargo ({selectedCargoIds.length}/10)
+                Bagasi ({selectedCargoIds.length}/10)
               </button>
             </div>
 
             {activeControlTab === "family" ? (
-              <div className="flex flex-1 flex-col justify-between p-5">
+              <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
-                  {/* Realistic vs Silhouette Toggle */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-                    <span className="text-sm font-medium text-[#333333]">
-                      Occupant Display ({occupantsWeightKg} kg)
+                    <span className="text-sm font-medium text-[#444444]">
+                      Tampilan Penumpang ({occupantsWeightKg} kg)
                     </span>
                     <div className="inline-flex border border-[#D8D8D8]">
                       <button
@@ -482,10 +482,10 @@ export function CabinSimulatorClient() {
                         className={`min-h-[34px] px-3 text-xs font-semibold ${
                           occupantStyle === "realistic"
                             ? "bg-[#002C5F] text-white"
-                            : "bg-white text-[#333333] hover:bg-[#F6F3F2]"
+                            : "bg-white text-[#444444] hover:bg-[#F6F3F2]"
                         }`}
                       >
-                        Realistic 3D
+                        3D Realistis
                       </button>
                       <button
                         type="button"
@@ -493,10 +493,10 @@ export function CabinSimulatorClient() {
                         className={`min-h-[34px] border-l border-[#D8D8D8] px-3 text-xs font-semibold ${
                           occupantStyle === "silhouette"
                             ? "bg-[#002C5F] text-white"
-                            : "bg-white text-[#333333] hover:bg-[#F6F3F2]"
+                            : "bg-white text-[#444444] hover:bg-[#F6F3F2]"
                         }`}
                       >
-                        X-Ray Silhouette
+                        Siluet X-Ray
                       </button>
                     </div>
                   </div>
@@ -521,7 +521,7 @@ export function CabinSimulatorClient() {
                                 {occ.label}
                               </p>
                             </div>
-                            <p className="mt-0.5 text-sm tabular-nums text-[#4A4A4A]">
+                            <p className="mt-0.5 text-sm tabular-nums text-[#595959]">
                               {occ.roleLabel} &middot; {occ.heightCm} cm &middot; {occ.weightKg} kg
                             </p>
                           </div>
@@ -539,7 +539,7 @@ export function CabinSimulatorClient() {
                                   : "border border-[#000000] bg-white text-[#000000] hover:bg-[#F6F3F2]"
                             }`}
                           >
-                            {unavailableInModel ? "5-Seat Only" : seated ? "Seated" : "+ Add"}
+                            {unavailableInModel ? "Khusus 7-Seater" : seated ? "Duduk" : "+ Tambah"}
                           </button>
                         </div>
                       );
@@ -547,21 +547,20 @@ export function CabinSimulatorClient() {
                   </div>
                 </div>
 
-                {/* Quick Direct Link to Powertrain & Dealer Check */}
-                <div className="mt-5 border-t border-[#D8D8D8] pt-4 text-sm text-[#4A4A4A]">
-                  Want to inspect how the engine/battery works or test-drive in person?{" "}
+                <div className="mt-5 border-t border-[#D8D8D8] pt-4 text-sm text-[#444444]">
+                  Ingin melihat cara kerja mesin atau mencoba langsung di showroom?{" "}
                   <Link href="/dealers" className="font-semibold text-[#002C5F] hover:underline">
-                    Find nearest showroom &rarr;
+                    Cari dealer terdekat &rarr;
                   </Link>
                 </div>
               </div>
             ) : (
-              <div className="flex flex-1 flex-col justify-between p-5">
+              <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
-                  <div className="flex items-center justify-between pb-3 text-sm text-[#333333]">
-                    <span>Physical millimeter-scaled family gear</span>
+                  <div className="flex items-center justify-between pb-3 text-sm text-[#444444]">
+                    <span>Barang bawaan keluarga berskala milimeter</span>
                     <span className="font-semibold tabular-nums text-[#000000]">
-                      {cargoWeightKg.toFixed(1)} kg
+                      {cargoWeightKg.toFixed(1).replace(".", ",")} kg
                     </span>
                   </div>
 
@@ -584,7 +583,7 @@ export function CabinSimulatorClient() {
                                 {item.name}
                               </p>
                             </div>
-                            <p className="mt-0.5 text-sm tabular-nums text-[#4A4A4A]">
+                            <p className="mt-0.5 text-sm tabular-nums text-[#595959]">
                               {item.volumeLiters} L &middot; {item.dimensionsMm.width}x
                               {item.dimensionsMm.depth}x{item.dimensionsMm.height} mm
                             </p>
@@ -595,7 +594,7 @@ export function CabinSimulatorClient() {
                               type="button"
                               onClick={() => removeItem(item.id)}
                               disabled={count === 0}
-                              aria-label={`Remove ${item.name}`}
+                              aria-label={`Kurangi ${item.name}`}
                               className="inline-flex h-10 w-10 items-center justify-center border border-[#D8D8D8] bg-white text-[#000000] transition-colors hover:bg-[#F2F2F2] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <Minus className="h-4 w-4" aria-hidden="true" />
@@ -607,7 +606,7 @@ export function CabinSimulatorClient() {
                               type="button"
                               onClick={() => addItem(item.id)}
                               disabled={selectedCargoIds.length >= 10}
-                              aria-label={`Add ${item.name}`}
+                              aria-label={`Tambah ${item.name}`}
                               className="inline-flex h-10 w-10 items-center justify-center border border-[#002C5F] bg-[#002C5F] text-white transition-colors hover:bg-[#063162] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <Plus className="h-4 w-4" aria-hidden="true" />
@@ -627,15 +626,14 @@ export function CabinSimulatorClient() {
         <div className="flex flex-col gap-5 lg:col-span-7">
           {/* Camera Angles + Interior Driver/Passenger POV Toolbar */}
           <div className="space-y-3 border border-[#D8D8D8] bg-[#FFFFFF] p-4">
-            {/* Row 1: Exterior Angles & Cutaway / Tailgate */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap gap-1" role="group" aria-label="Exterior camera views">
+              <div className="flex flex-wrap gap-1" role="group" aria-label="Sudut kamera eksterior">
                 {(
                   [
-                    { id: "cutaway-34", label: "3/4 View" },
-                    { id: "rear-trunk", label: "Rear Trunk" },
-                    { id: "top-plan", label: "Top Plan" },
-                    { id: "side-profile", label: "Side Profile" },
+                    { id: "cutaway-34", label: "Sudut 3/4" },
+                    { id: "rear-trunk", label: "Bagasi Belakang" },
+                    { id: "top-plan", label: "Tampak Atas" },
+                    { id: "side-profile", label: "Samping" },
                   ] as const
                 ).map((cam) => (
                   <button
@@ -645,7 +643,7 @@ export function CabinSimulatorClient() {
                     className={`min-h-[38px] px-3 text-xs font-semibold transition-colors ${
                       cameraPreset === cam.id
                         ? "bg-[#444444] text-white"
-                        : "border border-[#D8D8D8] bg-white text-[#333333] hover:bg-[#F6F3F2]"
+                        : "border border-[#D8D8D8] bg-white text-[#444444] hover:bg-[#F6F3F2]"
                     }`}
                   >
                     {cam.label}
@@ -671,7 +669,7 @@ export function CabinSimulatorClient() {
                   ) : (
                     <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                   )}
-                  {!inPov && viewMode === "cutaway" ? "X-Ray Cabin" : "Solid Body"}
+                  {!inPov && viewMode === "cutaway" ? "Kabin X-Ray" : "Bodi Penuh"}
                 </button>
 
                 <button
@@ -679,24 +677,24 @@ export function CabinSimulatorClient() {
                   onClick={() => setTailgateOpen((prev) => !prev)}
                   className="inline-flex min-h-[38px] items-center gap-1.5 border border-[#D8D8D8] bg-white px-3 text-xs font-semibold text-[#000000] hover:bg-[#F6F3F2]"
                 >
-                  Tailgate: {tailgateOpen ? "Open" : "Closed"}
+                  Pintu Bagasi: {tailgateOpen ? "Terbuka" : "Tertutup"}
                 </button>
               </div>
             </div>
 
-            {/* Row 2: First-Person Driver & Passenger POV Bar */}
+            {/* First-Person Driver & Passenger POV Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D8D8D8] pt-3">
-              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="First-person cabin POV views">
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Sudut pandang POV kabin">
                 <span className="inline-flex items-center gap-1 pr-1 text-xs font-semibold text-[#002C5F]">
                   <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                  Inside POV:
+                  POV Kabin:
                 </span>
                 {(
                   [
-                    { id: "pov-driver", label: "Driver POV" },
-                    { id: "pov-front-passenger", label: "Front Pass. POV" },
-                    { id: "pov-row2", label: "Row 2 POV" },
-                    { id: "pov-row3", label: "Row 3 POV" },
+                    { id: "pov-driver", label: "POV Pengemudi" },
+                    { id: "pov-front-passenger", label: "POV Penumpang Depan" },
+                    { id: "pov-row2", label: "POV Baris 2" },
+                    { id: "pov-row3", label: "POV Baris 3" },
                   ] as const
                 ).map((pov) => {
                   const disabled = pov.id === "pov-row3" && profile.rows < 3;
@@ -708,7 +706,7 @@ export function CabinSimulatorClient() {
                       onClick={() => handleCameraPresetChange(pov.id)}
                       className={`min-h-[36px] px-3 text-xs font-semibold transition-colors ${
                         disabled
-                          ? "cursor-not-allowed border border-[#D8D8D8] bg-[#F2F2F2] text-[#767676]"
+                          ? "cursor-not-allowed border border-[#D8D8D8] bg-[#F2F2F2] text-[#666666]"
                           : cameraPreset === pov.id
                             ? "bg-[#002C5F] text-white"
                             : "border border-[#002C5F] bg-white text-[#002C5F] hover:bg-[#F6F3F2]"
@@ -720,21 +718,21 @@ export function CabinSimulatorClient() {
                 })}
               </div>
               {inPov && (
-                <p className="text-xs text-[#4A4A4A]">
-                  Eye-only POV locked in seat: drag left/right or press &larr; / &rarr; arrow keys (zoom disabled).
+                <p className="text-xs text-[#444444]">
+                  Kamera terkunci di posisi duduk: geser kiri/kanan atau tekan tombol panah &larr; / &rarr; (zoom dinonaktifkan).
                 </p>
               )}
             </div>
 
-            {/* Row 3: HDRI Sky / Lighting Environment + Adaptive IRL FX Bar */}
+            {/* HDRI Sky / Lighting Environment + Adaptive IRL FX Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D8D8D8] pt-3">
-              <div className="flex flex-wrap items-center gap-1" role="group" aria-label="HDRI Lighting Environment">
-                <Sun className="mr-1 h-4 w-4 text-[#4A4A4A]" aria-hidden="true" />
+              <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Pencahayaan HDRI">
+                <Sun className="mr-1 h-4 w-4 text-[#595959]" aria-hidden="true" />
                 {(
                   [
-                    { id: "showroom", label: "Jakarta Showroom" },
-                    { id: "golden-hour", label: "Golden Hour Sky" },
-                    { id: "daylight", label: "Daylight Sky" },
+                    { id: "showroom", label: "Showroom Jakarta" },
+                    { id: "golden-hour", label: "Senja (Golden Hour)" },
+                    { id: "daylight", label: "Siang Cerah" },
                   ] as const
                 ).map((env) => (
                   <button
@@ -744,7 +742,7 @@ export function CabinSimulatorClient() {
                     className={`min-h-[36px] px-3 text-xs font-semibold transition-colors ${
                       envPreset === env.id
                         ? "bg-[#002C5F] text-white"
-                        : "border border-[#D8D8D8] bg-[#F6F3F2] text-[#333333] hover:text-[#000000]"
+                        : "border border-[#D8D8D8] bg-[#F6F3F2] text-[#444444] hover:text-[#000000]"
                     }`}
                   >
                     {env.label}
@@ -759,11 +757,11 @@ export function CabinSimulatorClient() {
                 className={`inline-flex min-h-[36px] items-center gap-1.5 border px-3 text-xs font-semibold transition-colors ${
                   ultraFx
                     ? "border-[#002C5F] bg-[#E6F7FB] text-[#002C5F]"
-                    : "border-[#D8D8D8] bg-white text-[#4A4A4A]"
+                    : "border-[#D8D8D8] bg-white text-[#444444]"
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                IRL Ultra FX: {ultraFx ? "ON" : autoReducedGpu ? "Auto-Off (GPU)" : "OFF"}
+                IRL Ultra FX: {ultraFx ? "Aktif" : autoReducedGpu ? "Otomatis Mati (GPU)" : "Nonaktif"}
               </button>
             </div>
           </div>
@@ -787,7 +785,7 @@ export function CabinSimulatorClient() {
 
           {/* Live Fit, Payload & Family Comfort Readout */}
           <div
-            className={`border p-5 ${
+            className={`border p-6 ${
               hasOverflow
                 ? "border-[#B91C1C] bg-[#FEF2F2]"
                 : "border-[#D8D8D8] bg-[#F6F3F2]"
@@ -801,7 +799,7 @@ export function CabinSimulatorClient() {
               )}
               <div className="flex-1">
                 <p
-                  className={`text-base font-semibold ${
+                  className={`text-base font-semibold leading-snug ${
                     hasOverflow ? "text-[#B91C1C]" : "text-[#000000]"
                   }`}
                 >
@@ -821,37 +819,37 @@ export function CabinSimulatorClient() {
 
                 <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
                   <div>
-                    <dt className="text-sm text-[#4A4A4A]">Family Seated</dt>
+                    <dt className="text-sm text-[#595959]">Penumpang Duduk</dt>
                     <dd className="mt-1 text-lg font-semibold tabular-nums text-[#000000]">
-                      {activeOccupants.length} / {availableSeats} Seats
+                      {activeOccupants.length} / {availableSeats} Kursi
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-[#4A4A4A]">Cargo Bay Used</dt>
+                    <dt className="text-sm text-[#595959]">Bagasi Terpakai</dt>
                     <dd className="mt-1 text-lg font-semibold tabular-nums text-[#000000]">
-                      {usedLiters} / {capacityLiters.toLocaleString("en-US")} L
+                      {usedLiters} / {formatNumber(capacityLiters)} L
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-[#4A4A4A]">Total Payload</dt>
+                    <dt className="text-sm text-[#595959]">Total Beban</dt>
                     <dd className="mt-1 text-lg font-semibold tabular-nums text-[#000000]">
                       {Math.round(totalPayloadKg)} kg
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-sm text-[#4A4A4A]">Front Frunk</dt>
+                    <dt className="text-sm text-[#595959]">Frunk Depan</dt>
                     <dd className="mt-1 text-lg font-semibold tabular-nums text-[#002C5F]">
-                      {vehicle.cargoLiters.frunk > 0 ? `+${vehicle.cargoLiters.frunk} L EV` : "None (ICE)"}
+                      {vehicle.cargoLiters.frunk > 0 ? `+${vehicle.cargoLiters.frunk} L EV` : "Tidak Ada (ICE)"}
                     </dd>
                   </div>
                 </dl>
 
                 {hasCenterRow2Occupant && (
-                  <p className="mt-3.5 border-t border-[#D8D8D8] pt-3 text-sm text-[#333333]">
-                    <strong className="text-[#002C5F]">Center Row 2 Footroom Check:</strong>{" "}
+                  <p className="mt-4 border-t border-[#D8D8D8] pt-3.5 text-sm leading-relaxed text-[#444444]">
+                    <strong className="text-[#002C5F]">Cek Ruang Kaki Tengah Baris 2:</strong>{" "}
                     {profile.flatFloor
-                      ? `${vehicle.name} has a 100% flat EV floor, giving the middle passenger natural leg posture with zero exhaust tunnel obstruction.`
-                      : `${vehicle.name} has a raised ICE exhaust center tunnel, elevating the middle passenger's feet by ~80 mm on long trips.`}
+                      ? `${vehicle.name} memiliki lantai EV rata 100% sehingga penumpang tengah duduk alami tanpa halangan tonjolan knalpot.`
+                      : `${vehicle.name} memiliki tunnel knalpot ICE yang menaikkan posisi telapak kaki penumpang tengah sekitar 80 mm saat perjalanan jauh.`}
                   </p>
                 )}
               </div>
@@ -859,16 +857,16 @@ export function CabinSimulatorClient() {
           </div>
 
           {/* Paint Swatches + Structural Specs Strip */}
-          <div className="grid grid-cols-1 gap-5 border border-[#D8D8D8] bg-[#FFFFFF] p-5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-5 border border-[#D8D8D8] bg-[#FFFFFF] p-6 sm:grid-cols-2">
             <div>
               <h3 className="text-base font-semibold text-[#000000]">
-                {vehicle.name} Engineering Specs
+                Spesifikasi Dimensi {vehicle.name}
               </h3>
-              <ul className="mt-2.5 space-y-1.5 text-sm leading-relaxed text-[#333333]">
+              <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-[#444444]">
                 <li>
-                  &bull; Usable bay (W x D x H):{" "}
+                  &bull; Ruang bagasi aktif (L x P x T):{" "}
                   <strong className="tabular-nums text-[#000000]">
-                    {bayWmm} x {bayDmm} x {bayHmm} mm
+                    {formatNumber(bayWmm)} x {formatNumber(bayDmm)} x {formatNumber(bayHmm)} mm
                   </strong>
                 </li>
                 <li>
@@ -878,7 +876,7 @@ export function CabinSimulatorClient() {
                   </strong>
                 </li>
                 <li>
-                  &bull; Starting OTR Jakarta:{" "}
+                  &bull; Harga acuan OTR Jakarta:{" "}
                   <strong className="tabular-nums text-[#000000]">
                     {formatIdr(vehicle.otrJakarta)}
                   </strong>
@@ -888,7 +886,7 @@ export function CabinSimulatorClient() {
 
             <div className="flex flex-col justify-between">
               <div>
-                <p className="text-sm font-semibold text-[#000000]">Exterior Finish</p>
+                <p className="text-sm font-semibold text-[#000000]">Pilihan Warna Bodi</p>
                 <div className="mt-2.5 flex flex-wrap gap-2.5">
                   {profile.paintOptions.map((opt) => (
                     <button
@@ -896,7 +894,7 @@ export function CabinSimulatorClient() {
                       type="button"
                       onClick={() => setPaintHex(opt.hex)}
                       title={opt.name}
-                      aria-label={`Exterior paint ${opt.name}`}
+                      aria-label={`Warna bodi ${opt.name}`}
                       className={`h-9 w-9 border ${
                         paintHex === opt.hex
                           ? "border-2 border-[#002C5F]"
@@ -908,12 +906,12 @@ export function CabinSimulatorClient() {
                 </div>
               </div>
 
-              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
                 <Link
                   href={`/tco?compare=${vehicle.id === "neira-ev" ? "zenix-hev" : vehicle.id}`}
                   className="inline-flex min-h-[44px] flex-1 items-center justify-center bg-[#002C5F] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#063162]"
                 >
-                  Compare 5-Year TCO &rarr;
+                  Bandingkan TCO 5 Thn &rarr;
                 </Link>
                 <Link
                   href={`/dealers?model=${vehicle.id}`}
@@ -929,8 +927,8 @@ export function CabinSimulatorClient() {
 
       <div className="mt-10">
         <DisclaimerBar
-          title="3D Family Cabin, POV & Packing Disclaimer"
-          body="Vehicle exterior envelopes and wheelbases match official Hyundai Indonesia specifications (NEIRA 4,830 x 1,900 x 1,760 mm; IONIQ 5 4,635 x 1,890 x 1,605 mm; STARGAZER Cartenz 4,460 x 1,780 x 1,695 mm). Occupant ergonomics, POV sightlines, and cargo bay footprints are illustrative engineering approximations; verify physical seating comfort and child-seat anchor fit at an authorized HMID dealer."
+          title="Catatan Simulasi Kabin 3D, POV & Kapasitas Bagasi"
+          body="Dimensi bodi luar dan wheelbase mengikuti spesifikasi resmi Hyundai Indonesia (NEIRA 4.830 x 1.900 x 1.760 mm; IONIQ 5 4.635 x 1.890 x 1.605 mm; STARGAZER Cartenz 4.460 x 1.780 x 1.695 mm). Ergonomi penumpang, garis pandang POV, dan susunan bagasi merupakan aproksimasi teknik ilustratif; uji kenyamanan duduk dan pemasangan kursi anak secara langsung di dealer resmi HMID."
         />
       </div>
     </div>

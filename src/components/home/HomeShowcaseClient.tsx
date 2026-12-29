@@ -12,7 +12,7 @@ import {
   HYUNDAI_SHOWCASE_CARS,
 } from "@/data/hyundaiShowcase";
 import { CARGO_ITEMS, SIMULATOR_VEHICLES, type VehicleSpec } from "@/data/vehicles";
-import { formatIdr } from "@/lib/format";
+import { formatIdr, formatNumber } from "@/lib/format";
 
 const VehicleStageCanvas = dynamic(
   () =>
@@ -20,10 +20,10 @@ const VehicleStageCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-[400px] w-full flex-col items-center justify-center border border-[#D8D8D8] bg-[#ECEAE6] px-6 text-center sm:h-[480px]">
-        <p className="text-base font-semibold text-[#002C5F]">Loading 3D Hyundai Studio</p>
-        <p className="mt-1 text-sm text-[#4A4A4A]">
-          Preparing Blender GLB model, realistic family seats, and POV camera
+      <div className="flex h-[400px] w-full flex-col items-center justify-center border border-[#D8D8D8] bg-[#F6F3F2] px-6 text-center sm:h-[480px]">
+        <p className="text-base font-semibold text-[#002C5F]">Memuat Studio 3D Hyundai</p>
+        <p className="mt-1.5 text-sm text-[#444444]">
+          Menyiapkan model GLB, posisi duduk keluarga, dan kamera POV
         </p>
       </div>
     ),
@@ -32,9 +32,9 @@ const VehicleStageCanvas = dynamic(
 
 const MODEL_TABS = [
   { id: "all", label: "Semua" },
-  { id: "new-favorite", label: "New Favorite" },
-  { id: "electrified", label: "Electrified Lifestyle" },
-  { id: "family", label: "Family 7-Seat" },
+  { id: "new-favorite", label: "Favorit Baru" },
+  { id: "electrified", label: "Mobil Listrik (EV)" },
+  { id: "family", label: "Keluarga 7-Seater" },
 ] as const;
 
 const HOME_DEALER_CITIES = [
@@ -47,7 +47,7 @@ const HOME_DEALER_CITIES = [
 ] as const;
 
 export function HomeShowcaseClient() {
-  // 1. Full-bleed Key Visual Hero Carousel (exact hyundai.com/id/id kvFullWrap)
+  // 1. Full-bleed Key Visual Hero Carousel
   const [slideIdx, setSlideIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
 
@@ -82,7 +82,7 @@ export function HomeShowcaseClient() {
     activeStudioVehicle.cabin3D?.defaultPaintHex ?? "#ECEAE5"
   );
 
-  // 4. Embedded "Temukan Dealer" Quick Finder matching hyundai.com/id/id
+  // 4. Embedded "Temukan Dealer" Quick Finder
   const [dealerCity, setDealerCity] = useState<(typeof HOME_DEALER_CITIES)[number]["id"]>("jakarta");
   const cityDealers = AUTHORIZED_DEALERS.filter((d) => d.cityId === dealerCity);
 
@@ -98,9 +98,9 @@ export function HomeShowcaseClient() {
 
   return (
     <>
-      {/* SECTION 1: Full-Bleed Hyundai Indonesia Key Visual Carousel (kvFullWrap) */}
+      {/* SECTION 1: Full-Bleed Hyundai Indonesia Key Visual Carousel */}
       <section
-        aria-label="Hyundai Indonesia Featured Vehicles"
+        aria-label="Model Unggulan Hyundai Indonesia"
         className="relative w-full overflow-hidden bg-[#1C1B1B]"
       >
         <div className="relative h-[540px] w-full sm:h-[600px] lg:h-[660px]">
@@ -113,7 +113,7 @@ export function HomeShowcaseClient() {
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "linear-gradient(90deg, rgba(28,27,27,0.86) 0%, rgba(28,27,27,0.48) 50%, rgba(28,27,27,0.12) 100%)",
+                "linear-gradient(90deg, rgba(28,27,27,0.88) 0%, rgba(28,27,27,0.52) 52%, rgba(28,27,27,0.14) 100%)",
             }}
             aria-hidden="true"
           />
@@ -123,7 +123,7 @@ export function HomeShowcaseClient() {
               <h1 className="text-[2rem] font-semibold leading-[1.18] tracking-[-0.02em] text-white sm:text-[2.75rem]">
                 {activeSlide.title}
               </h1>
-              <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-[#F2F2F2] sm:text-lg">
+              <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-[#F2F2F2] sm:text-lg">
                 {activeSlide.subtitle}
               </p>
 
@@ -151,7 +151,7 @@ export function HomeShowcaseClient() {
                     key={s.id}
                     type="button"
                     onClick={() => setSlideIdx(idx)}
-                    aria-label={`View slide ${idx + 1}: ${s.title}`}
+                    aria-label={`Lihat slide ${idx + 1}: ${s.title}`}
                     aria-current={idx === slideIdx ? "true" : undefined}
                     className={`h-1.5 transition-all duration-200 ${
                       idx === slideIdx ? "w-10 bg-white" : "w-5 bg-white/45 hover:bg-white/75"
@@ -161,7 +161,7 @@ export function HomeShowcaseClient() {
                 <button
                   type="button"
                   onClick={() => setIsPlaying((p) => !p)}
-                  aria-label={isPlaying ? "Pause hero slideshow" : "Play hero slideshow"}
+                  aria-label={isPlaying ? "Jeda tayangan slide" : "Putar tayangan slide"}
                   className="ml-2 inline-flex h-9 w-9 items-center justify-center border border-white/40 bg-[#1C1B1B]/70 text-white hover:bg-white hover:text-[#000000]"
                 >
                   {isPlaying ? (
@@ -180,7 +180,7 @@ export function HomeShowcaseClient() {
                       (prev) => (prev - 1 + HYUNDAI_HERO_SLIDES.length) % HYUNDAI_HERO_SLIDES.length
                     )
                   }
-                  aria-label="Previous hero slide"
+                  aria-label="Slide sebelumnya"
                   className="inline-flex h-11 w-11 items-center justify-center border border-white/40 bg-[#1C1B1B]/70 text-white transition-colors hover:bg-white hover:text-[#000000]"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -190,7 +190,7 @@ export function HomeShowcaseClient() {
                   onClick={() =>
                     setSlideIdx((prev) => (prev + 1) % HYUNDAI_HERO_SLIDES.length)
                   }
-                  aria-label="Next hero slide"
+                  aria-label="Slide berikutnya"
                   className="inline-flex h-11 w-11 items-center justify-center border border-white/40 bg-[#1C1B1B]/70 text-white transition-colors hover:bg-white hover:text-[#000000]"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -201,7 +201,7 @@ export function HomeShowcaseClient() {
         </div>
       </section>
 
-      {/* SECTION 2: Exact hyundai.com/id/id Centered "Model" Showcase Carousel */}
+      {/* SECTION 2: Centered "Model" Showcase Carousel */}
       <section className="border-b border-[#D8D8D8] bg-[#FFFFFF]">
         <div className="mx-auto max-w-[1280px] px-4 py-16 md:px-10">
           <h2 className="text-center text-[2rem] font-semibold leading-tight text-[#000000]">
@@ -211,7 +211,7 @@ export function HomeShowcaseClient() {
           <div
             className="mt-6 flex flex-wrap justify-center gap-1 border-b border-[#D8D8D8] pb-4"
             role="tablist"
-            aria-label="Hyundai model categories"
+            aria-label="Kategori model Hyundai"
           >
             {MODEL_TABS.map((tab) => {
               const active = modelTab === tab.id;
@@ -228,7 +228,7 @@ export function HomeShowcaseClient() {
                   className={`min-h-[44px] px-5 text-sm font-semibold transition-colors duration-150 ${
                     active
                       ? "bg-[#444444] text-white"
-                      : "bg-white text-[#333333] hover:bg-[#F6F3F2] hover:text-[#000000]"
+                      : "bg-white text-[#444444] hover:bg-[#F6F3F2] hover:text-[#000000]"
                   }`}
                 >
                   {tab.label}
@@ -245,8 +245,8 @@ export function HomeShowcaseClient() {
                 onClick={() =>
                   setModelIdx((prev) => (prev - 1 + tabCars.length) % tabCars.length)
                 }
-                className="group flex flex-col items-center p-2 text-center opacity-60 transition-opacity hover:opacity-100"
-                aria-label={`Previous model: ${prevCar.name}`}
+                className="group flex flex-col items-center p-2 text-center opacity-65 transition-opacity hover:opacity-100"
+                aria-label={`Model sebelumnya: ${prevCar.name}`}
               >
                 <div className="flex h-24 w-40 items-center justify-center overflow-hidden">
                   <img
@@ -259,7 +259,7 @@ export function HomeShowcaseClient() {
                     }
                   />
                 </div>
-                <span className="mt-2 text-sm font-medium text-[#333333] group-hover:text-[#002C5F]">
+                <span className="mt-2 text-sm font-medium text-[#444444] group-hover:text-[#002C5F]">
                   &larr; {prevCar.name}
                 </span>
               </button>
@@ -273,7 +273,7 @@ export function HomeShowcaseClient() {
                   onClick={() =>
                     setModelIdx((prev) => (prev - 1 + tabCars.length) % tabCars.length)
                   }
-                  aria-label="Previous model"
+                  aria-label="Model sebelumnya"
                   className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#D8D8D8] bg-white text-[#000000] hover:bg-[#F6F3F2]"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
@@ -294,7 +294,7 @@ export function HomeShowcaseClient() {
                 <button
                   type="button"
                   onClick={() => setModelIdx((prev) => (prev + 1) % tabCars.length)}
-                  aria-label="Next model"
+                  aria-label="Model berikutnya"
                   className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-[#D8D8D8] bg-white text-[#000000] hover:bg-[#F6F3F2]"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
@@ -305,16 +305,16 @@ export function HomeShowcaseClient() {
                 {featuredCar.name}
               </h3>
               <p className="mt-1 text-lg font-semibold tabular-nums text-[#002C5F]">
-                Dari {featuredCar.startingPriceLabel}
+                Mulai {featuredCar.startingPriceLabel} OTR Jakarta
               </p>
-              <p className="mt-1.5 text-base text-[#4A4A4A]">{featuredCar.specLine}</p>
+              <p className="mt-2 text-base text-[#444444]">{featuredCar.specLine}</p>
 
               <div className="mt-6 flex flex-wrap justify-center gap-3">
                 <Link
                   href={featuredCar.simHref}
                   className="inline-flex min-h-[46px] items-center justify-center bg-[#002C5F] px-7 text-sm font-semibold text-white transition-colors hover:bg-[#063162]"
                 >
-                  {featuredCar.has3DSim ? "Uji Kabin 3D & POV" : "Detail Model"}
+                  {featuredCar.has3DSim ? "Uji Kabin 3D & POV" : "Lihat Detail"}
                 </Link>
                 <Link
                   href={featuredCar.tcoHref}
@@ -324,7 +324,7 @@ export function HomeShowcaseClient() {
                 </Link>
                 <Link
                   href={`/dealers?model=${featuredCar.id}`}
-                  className="inline-flex min-h-[46px] items-center justify-center border border-[#D8D8D8] bg-[#F6F3F2] px-6 text-sm font-semibold text-[#1A1A1A] transition-colors hover:border-[#002C5F]"
+                  className="inline-flex min-h-[46px] items-center justify-center border border-[#D8D8D8] bg-[#F6F3F2] px-6 text-sm font-semibold text-[#000000] transition-colors hover:border-[#002C5F]"
                 >
                   Cek Stok Dealer
                 </Link>
@@ -336,8 +336,8 @@ export function HomeShowcaseClient() {
               <button
                 type="button"
                 onClick={() => setModelIdx((prev) => (prev + 1) % tabCars.length)}
-                className="group flex flex-col items-center p-2 text-center opacity-60 transition-opacity hover:opacity-100"
-                aria-label={`Next model: ${nextCar.name}`}
+                className="group flex flex-col items-center p-2 text-center opacity-65 transition-opacity hover:opacity-100"
+                aria-label={`Model berikutnya: ${nextCar.name}`}
               >
                 <div className="flex h-24 w-40 items-center justify-center overflow-hidden">
                   <img
@@ -350,7 +350,7 @@ export function HomeShowcaseClient() {
                     }
                   />
                 </div>
-                <span className="mt-2 text-sm font-medium text-[#333333] group-hover:text-[#002C5F]">
+                <span className="mt-2 text-sm font-medium text-[#444444] group-hover:text-[#002C5F]">
                   {nextCar.name} &rarr;
                 </span>
               </button>
@@ -365,10 +365,10 @@ export function HomeShowcaseClient() {
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
             <div className="max-w-2xl">
               <h2 className="text-[1.5rem] font-semibold leading-[1.3] text-[#000000]">
-                Interactive 3D Showroom, Seated Family &amp; Driver POV
+                Studio 3D Interaktif, Simulasi Keluarga &amp; POV Pengemudi
               </h2>
-              <p className="mt-2 text-base leading-relaxed text-[#333333]">
-                Inspect Blender-built scale models of Hyundai NEIRA, IONIQ 5, and STARGAZER Cartenz. Switch seamlessly between Exterior Showroom, X-Ray Family Cabin, and Inside Driver POV.
+              <p className="mt-2.5 text-base leading-relaxed text-[#444444]">
+                Periksa dimensi skala asli Hyundai NEIRA, IONIQ 5, dan STARGAZER Cartenz. Pindah cepat antara tampilan eksterior, kabin X-Ray, dan POV langsung dari kursi pengemudi.
               </p>
             </div>
 
@@ -377,7 +377,7 @@ export function HomeShowcaseClient() {
               <div
                 className="flex shrink-0 flex-nowrap overflow-x-auto border border-[#D8D8D8] bg-white"
                 role="tablist"
-                aria-label="Select 3D studio car"
+                aria-label="Pilih model studio 3D"
               >
                 {SIMULATOR_VEHICLES.map((v, idx) => (
                   <button
@@ -391,7 +391,7 @@ export function HomeShowcaseClient() {
                     } ${
                       v.id === activeStudioVehicle.id
                         ? "bg-[#444444] text-white"
-                        : "bg-white text-[#333333] hover:bg-[#F2F2F2]"
+                        : "bg-white text-[#444444] hover:bg-[#F2F2F2]"
                     }`}
                   >
                     {v.name.replace("Hyundai ", "")}
@@ -402,9 +402,9 @@ export function HomeShowcaseClient() {
               <div className="flex shrink-0 flex-nowrap border border-[#002C5F] bg-white">
                 {(
                   [
-                    { id: "exterior", label: "Exterior" },
-                    { id: "cutaway", label: "X-Ray Cabin" },
-                    { id: "pov-driver", label: "Driver POV" },
+                    { id: "exterior", label: "Eksterior" },
+                    { id: "cutaway", label: "Kabin X-Ray" },
+                    { id: "pov-driver", label: "POV Pengemudi" },
                   ] as const
                 ).map((m, idx) => (
                   <button
@@ -458,46 +458,47 @@ export function HomeShowcaseClient() {
                 <h3 className="text-xl font-semibold text-[#000000]">
                   {activeStudioVehicle.name}
                 </h3>
-                <p className="mt-1 text-sm text-[#4A4A4A]">{activeStudioVehicle.segment}</p>
+                <p className="mt-1 text-sm text-[#444444]">{activeStudioVehicle.segment}</p>
                 <p className="mt-3 text-xl font-semibold tabular-nums text-[#002C5F]">
                   {activeStudioVehicle.id === "neira-ev"
-                    ? "Rp388M - Rp453M OTR Jakarta"
+                    ? "Rp388 jt - Rp453 jt OTR Jakarta"
                     : formatIdr(activeStudioVehicle.otrJakarta)}
                 </p>
 
                 <dl className="mt-5 grid grid-cols-2 gap-4 border-y border-[#D8D8D8] py-4 text-sm tabular-nums">
                   <div>
-                    <dt className="text-[#4A4A4A]">Length x Width</dt>
+                    <dt className="text-[#595959]">Panjang x Lebar</dt>
                     <dd className="mt-1 font-semibold text-[#000000]">
-                      {activeStudioVehicle.dimensionsMm.length} x {activeStudioVehicle.dimensionsMm.width} mm
+                      {formatNumber(activeStudioVehicle.dimensionsMm.length)} x{" "}
+                      {formatNumber(activeStudioVehicle.dimensionsMm.width)} mm
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#4A4A4A]">Wheelbase</dt>
+                    <dt className="text-[#595959]">Wheelbase</dt>
                     <dd className="mt-1 font-semibold text-[#000000]">
-                      {activeStudioVehicle.dimensionsMm.wheelbase} mm
+                      {formatNumber(activeStudioVehicle.dimensionsMm.wheelbase)} mm
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#4A4A4A]">Cargo Max</dt>
+                    <dt className="text-[#595959]">Bagasi Maks.</dt>
                     <dd className="mt-1 font-semibold text-[#000000]">
-                      {activeStudioVehicle.cargoLiters.row23Folded.toLocaleString("en-US")} L
+                      {formatNumber(activeStudioVehicle.cargoLiters.row23Folded)} L
                       {activeStudioVehicle.cargoLiters.frunk > 0
                         ? ` + ${activeStudioVehicle.cargoLiters.frunk} L`
                         : ""}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-[#4A4A4A]">Cabin Floor</dt>
+                    <dt className="text-[#595959]">Lantai Kabin</dt>
                     <dd className="mt-1 font-semibold text-[#000000]">
-                      {activeStudioVehicle.cabin3D?.flatFloor ? "Flat EV Floor" : "ICE Tunnel"}
+                      {activeStudioVehicle.cabin3D?.flatFloor ? "Rata (Flat EV)" : "Tunnel ICE"}
                     </dd>
                   </div>
                 </dl>
 
                 {activeStudioVehicle.cabin3D && (
                   <div className="mt-5">
-                    <p className="text-sm font-semibold text-[#000000]">Exterior Finish</p>
+                    <p className="text-sm font-semibold text-[#000000]">Pilihan Warna Bodi</p>
                     <div className="mt-2.5 flex flex-wrap gap-2.5">
                       {activeStudioVehicle.cabin3D.paintOptions.map((opt) => (
                         <button
@@ -505,7 +506,7 @@ export function HomeShowcaseClient() {
                           type="button"
                           onClick={() => setSelectedPaint(opt.hex)}
                           title={opt.name}
-                          aria-label={`Paint ${opt.name}`}
+                          aria-label={`Warna bodi ${opt.name}`}
                           className={`h-9 w-9 border ${
                             selectedPaint === opt.hex
                               ? "border-2 border-[#002C5F]"
@@ -524,13 +525,13 @@ export function HomeShowcaseClient() {
                   href={`/cabin?model=${activeStudioVehicle.id}`}
                   className="inline-flex min-h-[46px] w-full items-center justify-center bg-[#002C5F] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#063162]"
                 >
-                  Open Full 3D Family &amp; POV Simulator
+                  Buka Simulasi Keluarga &amp; POV Lengkap
                 </Link>
                 <Link
                   href="/powertrain"
                   className="inline-flex min-h-[44px] w-full items-center justify-center border border-[#000000] bg-white px-5 text-sm font-semibold text-[#000000] transition-colors hover:bg-[#F2F2F2]"
                 >
-                  Simulate How EV &amp; Hybrid Engines Work
+                  Lihat Cara Kerja Mesin EV &amp; Hybrid
                 </Link>
               </div>
             </div>
@@ -538,7 +539,7 @@ export function HomeShowcaseClient() {
         </div>
       </section>
 
-      {/* SECTION 4: Embedded "Temukan Dealer" Band (Exact hyundai.com/id/id find-a-dealer cadence) */}
+      {/* SECTION 4: Embedded "Temukan Dealer" Band */}
       <section className="border-b border-[#D8D8D8] bg-[#FFFFFF]">
         <div className="mx-auto max-w-[1280px] px-4 py-16 md:px-10">
           <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
@@ -546,15 +547,15 @@ export function HomeShowcaseClient() {
               <h2 className="text-[1.5rem] font-semibold leading-[1.3] text-[#000000]">
                 Temukan Dealer &amp; Unit Test Drive Terdekat
               </h2>
-              <p className="mt-2 text-base leading-relaxed text-[#333333]">
-                Locate authorized PT Hyundai Motors Indonesia showrooms stocking Hyundai NEIRA, IONIQ 5, SANTA FE Hybrid, and STARGAZER Cartenz across six Indonesian cities.
+              <p className="mt-2.5 text-base leading-relaxed text-[#444444]">
+                Cari dealer resmi PT Hyundai Motors Indonesia yang menyediakan unit display dan Test Drive Hyundai NEIRA, IONIQ 5, SANTA FE Hybrid, serta STARGAZER Cartenz di enam kota.
               </p>
             </div>
 
             <div
               className="flex shrink-0 flex-nowrap overflow-x-auto border border-[#D8D8D8] bg-white"
               role="tablist"
-              aria-label="Filter nearby dealers by city"
+              aria-label="Filter dealer terdekat berdasarkan kota"
             >
               {HOME_DEALER_CITIES.map((c, idx) => (
                 <button
@@ -568,7 +569,7 @@ export function HomeShowcaseClient() {
                   } ${
                     dealerCity === c.id
                       ? "bg-[#444444] text-white"
-                      : "bg-white text-[#333333] hover:bg-[#F6F3F2]"
+                      : "bg-white text-[#444444] hover:bg-[#F6F3F2]"
                   }`}
                 >
                   {c.label}
@@ -586,8 +587,8 @@ export function HomeShowcaseClient() {
                 <div>
                   <h3 className="text-lg font-semibold text-[#000000]">{dealer.name}</h3>
                   <p className="mt-1 text-sm font-medium text-[#002C5F]">{dealer.area}</p>
-                  <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-[#333333]">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#4A4A4A]" aria-hidden="true" />
+                  <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-[#444444]">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#595959]" aria-hidden="true" />
                     <span>{dealer.address}</span>
                   </p>
                   <p className="mt-2.5 flex items-center gap-2 text-sm font-semibold tabular-nums text-[#002C5F]">
@@ -596,12 +597,13 @@ export function HomeShowcaseClient() {
                       {dealer.phone}
                     </a>
                   </p>
-                  <p className="mt-3 text-xs font-semibold text-[#4A4A4A]">
-                    Test Drive Ready: {dealer.testDriveUnits.join(", ")}
+                  <p className="mt-3 text-sm text-[#444444]">
+                    <strong className="text-[#000000]">Unit Test Drive:</strong>{" "}
+                    {dealer.testDriveUnits.join(", ")}
                   </p>
                 </div>
 
-                <div className="mt-5 flex gap-2.5">
+                <div className="mt-6 flex gap-2.5">
                   <Link
                     href="/dealers"
                     className="inline-flex min-h-[42px] flex-1 items-center justify-center bg-[#002C5F] px-4 text-sm font-semibold text-white hover:bg-[#063162]"

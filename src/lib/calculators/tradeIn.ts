@@ -54,11 +54,11 @@ export function calculateTradeInEstimate(input: TradeInInput): TradeInEstimate {
 
   const targetOtr = input.targetNeiraOtrIdr ?? 418_000_000;
   const adjustmentsSummary: string[] = [
-    `${ageYears} yr age depreciation factor (${(ageFactor * 100).toFixed(0)}% retention)`,
-    `${input.mileageKm.toLocaleString("en-US")} km mileage adjustment (${mileageAdjustment >= 0 ? "+" : ""}${(mileageAdjustment * 100).toFixed(1)}%)`,
+    `Faktor penyusutan usia ${ageYears} tahun (retensi ${(ageFactor * 100).toFixed(0)}%)`,
+    `Penyesuaian jarak tempuh ${input.mileageKm.toLocaleString("id-ID")} km (${mileageAdjustment >= 0 ? "+" : ""}${(mileageAdjustment * 100).toFixed(1).replace(".", ",")}%)`,
     input.fullDealerHistory
-      ? "+2.5% verified official service log bonus"
-      : "-2.5% unverified maintenance log deduction",
+      ? "Bonus +2,5% karena riwayat servis bengkel resmi lengkap"
+      : "Penyesuaian -2,5% karena riwayat servis resmi belum lengkap",
   ];
 
   return {
