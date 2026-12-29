@@ -250,29 +250,24 @@ def add_overhead_furniture(root, inner_t, belt_h, roof_h, ws_top_s, has_sunroof=
     so X-Ray top-down mode hides overhead elements cleanly while exterior & POV show them in full detail.
     """
     ov = k.add_empty("overhead_cutaway_hide", (0, 0, 0), root)
-    mir_s = ws_top_s - 0.14
-    mir_h = roof_h - 0.138
+    # Place mirror, overhead console, and visors strictly INSIDE roof behind windshield slope!
+    mir_s = ws_top_s + 0.22
+    mir_h = roof_h - 0.175
 
-    # Sculpted frameless rearview mirror via OpenVDB blob
     def mirror_fn(g):
         S, T, H = g
         body = rbox(g, (mir_s, 0.0, mir_h), (0.012, 0.118, 0.030), 0.009)
         stem = rbox([S + 0.45 * (H - mir_h), T, H], (mir_s - 0.025, 0.0, mir_h + 0.055), (0.010, 0.010, 0.055), 0.007)
         return smin(body, stem, 0.010)
 
-    me, n = blob(mirror_fn, (mir_s - 0.08, -0.14, mir_h - 0.05), (mir_s + 0.04, 0.14, roof_h), 0.005, 1600)
+    me, n = blob(mirror_fn, (mir_s - 0.08, -0.14, mir_h - 0.05), (mir_s + 0.04, 0.14, roof_h - 0.02), 0.005, 1600)
     k.add_object("rearview_mirror", finish_uv_blob(me, n, ["mat_bezel_black"]), ov)
     k.add_object("rearview_glass", C.box((mir_s + 0.012, 0.0, mir_h), (0.0015, 0.112, 0.025), "mat_mirror_glass", 0.001), ov)
 
-    # Overhead Bluelink SOS & LED map lamp console
-    k.add_object("overhead_console", C.box((mir_s + 0.09, 0.0, roof_h - 0.026), (0.11, 0.095, 0.015), "mat_a_pillar_light", 0.007), ov)
+    k.add_object("overhead_console", C.box((mir_s + 0.12, 0.0, roof_h - 0.068), (0.095, 0.085, 0.014), "mat_a_pillar_light", 0.007), ov)
     for sg in (-1, 1):
-        k.add_object(f"map_lamp_{sg}", C.box((mir_s + 0.09, sg * 0.048, roof_h - 0.042), (0.026, 0.021, 0.002), "mat_bezel_white", 0.001), ov)
-        # Folded sun visors
-        k.add_object(f"visor_{sg}", C.box((mir_s + 0.03, sg * inner_t * 0.48, roof_h - 0.040), (0.072, 0.18, 0.009), "mat_a_pillar_light", 0.006), ov)
-        # Sculpted B-pillar interior trim behind Row 1
-        bp_h = (roof_h - 0.05) - (belt_h - 0.36)
-        k.add_object(f"b_pillar_{sg}", C.box((0.22, sg * (inner_t - 0.035), (belt_h - 0.36) + bp_h * 0.5), (0.048, 0.024, bp_h * 0.5), "mat_a_pillar_light", 0.010), ov)
+        k.add_object(f"map_lamp_{sg}", C.box((mir_s + 0.12, sg * 0.044, roof_h - 0.083), (0.024, 0.018, 0.002), "mat_bezel_white", 0.001), ov)
+        k.add_object(f"visor_{sg}", C.box((mir_s + 0.06, sg * inner_t * 0.34, roof_h - 0.078), (0.055, 0.140, 0.007), "mat_a_pillar_light", 0.005), ov)
 
     if has_sunroof:
         for sg in (-1, 1):
@@ -573,19 +568,20 @@ def build_neira():
     # --- 1. OPENVDB TWO-TONE OBSIDIAN BLACK & WARM CLOUD-WHITE WRAPAROUND DASHBOARD ---
     def dash_fn(g):
         S, T, H = g
-        bow = 0.055 * (T / inner_t) ** 2
+        bow = 0.045 * (T / 0.68) ** 2
         Sf = S - bow
-        upper = rbox([Sf, T, H], (s0 - 0.14, 0.0, belt_h - 0.066), (0.175, inner_t, 0.060), 0.035)
-        mid = rbox([Sf, T, H], (s0 - 0.09, 0.0, belt_h - 0.165), (0.140, inner_t, 0.062), 0.026)
-        lower = rbox([Sf, T, H], (s0 - 0.13, 0.0, belt_h - 0.295), (0.120, inner_t - 0.01, 0.100), 0.036)
+        taper = 1.0 + 0.24 * np.clip((-0.86 - S) / 0.22, 0.0, 1.0)
+        Tf = T * taper
+        upper = rbox([Sf, Tf, H], (s0 - 0.075, 0.0, belt_h - 0.070), (0.105, 0.695, 0.058), 0.032)
+        mid = rbox([Sf, Tf, H], (s0 - 0.060, 0.0, belt_h - 0.165), (0.105, 0.700, 0.060), 0.025)
+        lower = rbox([Sf, Tf, H], (s0 - 0.085, 0.0, belt_h - 0.295), (0.095, 0.690, 0.098), 0.034)
         body = smin(smin(upper, mid, 0.020), lower, 0.024)
-        # Full-width concealed horizontal air-vent channel carved across mid fascia
-        vent = rbox([Sf, T, H], (s0 + 0.042, 0.0, belt_h - 0.145), (0.022, inner_t * 0.92, 0.020), 0.007)
+        vent = rbox([Sf, Tf, H], (s0 + 0.042, 0.0, belt_h - 0.145), (0.022, 0.64, 0.020), 0.007)
         return smax(body, -vent, 0.006)
 
     split_h1 = belt_h - 0.115
     split_h2 = belt_h - 0.220
-    me, n = blob_splits(dash_fn, (s0 - 0.35, -inner_t - 0.03, belt_h - 0.43), (s0 + 0.10, inner_t + 0.03, belt_h + 0.02), 0.009, 9500, (split_h1, split_h2))
+    me, n = blob_splits(dash_fn, (s0 - 0.20, -0.73, belt_h - 0.43), (s0 + 0.10, 0.73, belt_h + 0.01), 0.009, 9500, (split_h1, split_h2))
     pick_two_tone = lambda p: ((p[:, 2] < split_h1) & (p[:, 2] > split_h2)).astype(int)
     k.add_object("nr_dashboard", finish_uv_blob(me, n, ["mat_leather_charcoal", "mat_leather_cloud"], pick_two_tone), root)
 
@@ -709,17 +705,18 @@ def build_stargazer():
     # --- 1. OPENVDB SCULPTED CARTENZ HORIZONTAL DASHBOARD + PASSENGER OPEN STORAGE TRAY ---
     def dash_fn(g):
         S, T, H = g
-        bow = 0.050 * (T / inner_t) ** 2
+        bow = 0.042 * (T / 0.64) ** 2
         Sf = S - bow
-        upper = rbox([Sf, T, H], (s0 - 0.14, 0.0, belt_h - 0.068), (0.175, inner_t, 0.060), 0.034)
-        mid = rbox([Sf, T, H], (s0 - 0.09, 0.0, belt_h - 0.175), (0.140, inner_t, 0.064), 0.025)
-        lower = rbox([Sf, T, H], (s0 - 0.13, 0.0, belt_h - 0.305), (0.120, inner_t - 0.01, 0.098), 0.034)
+        taper = 1.0 + 0.24 * np.clip((-0.82 - S) / 0.22, 0.0, 1.0)
+        Tf = T * taper
+        upper = rbox([Sf, Tf, H], (s0 - 0.075, 0.0, belt_h - 0.072), (0.105, 0.655, 0.058), 0.032)
+        mid = rbox([Sf, Tf, H], (s0 - 0.060, 0.0, belt_h - 0.175), (0.105, 0.660, 0.062), 0.024)
+        lower = rbox([Sf, Tf, H], (s0 - 0.085, 0.0, belt_h - 0.305), (0.095, 0.650, 0.096), 0.032)
         body = smin(smin(upper, mid, 0.020), lower, 0.024)
-        # Carve STARGAZER's signature practical passenger open storage shelf on left!
-        tray = rbox([Sf, T, H], (s0 + 0.028, -0.36, belt_h - 0.200), (0.042, 0.175, 0.018), 0.008)
+        tray = rbox([Sf, Tf, H], (s0 + 0.028, -0.35, belt_h - 0.200), (0.042, 0.165, 0.018), 0.008)
         return smax(body, -tray, 0.007)
 
-    me, n = blob(dash_fn, (s0 - 0.35, -inner_t - 0.03, belt_h - 0.44), (s0 + 0.10, inner_t + 0.03, belt_h + 0.02), 0.009, 9000)
+    me, n = blob(dash_fn, (s0 - 0.20, -0.69, belt_h - 0.44), (s0 + 0.10, 0.69, belt_h + 0.01), 0.009, 9000)
     k.add_object("sg_dashboard", finish_uv_blob(me, n, ["mat_leather_charcoal"]), root)
 
     # Full-width satin silver Cartenz rib + subtle royal-blue ambient mood strip + center vents + hazard
@@ -827,6 +824,5 @@ def build_stargazer():
 
 
 if __name__ == "__main__":
-    build_ioniq5()
     build_neira()
     build_stargazer()

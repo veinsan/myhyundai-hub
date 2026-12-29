@@ -298,18 +298,21 @@ def build_ioniq5_geometry():
     # ==========================================================================
     def dash_fn(g):
         S, T, H = g
-        bow = 0.055 * (T / inner_t) ** 2
+        bow = 0.045 * (T / 0.68) ** 2
         Sf = S - bow
-        upper = rbox([Sf, T, H], (s0 - 0.14, 0.0, belt_h - 0.072), (0.165, inner_t, 0.062), 0.036)
-        mid = rbox([Sf, T, H], (s0 - 0.09, 0.0, belt_h - 0.158), (0.135, inner_t, 0.056), 0.026)
-        lower = rbox([Sf, T, H], (s0 - 0.13, 0.0, belt_h - 0.285), (0.120, inner_t - 0.01, 0.105), 0.036)
+        # Taper dashboard width inward toward the nose so corners stay 100% inside the sloped windshield/fenders!
+        taper = 1.0 + 0.24 * np.clip((-0.82 - S) / 0.22, 0.0, 1.0)
+        Tf = T * taper
+        upper = rbox([Sf, Tf, H], (s0 - 0.075, 0.0, belt_h - 0.078), (0.105, 0.695, 0.058), 0.032)
+        mid = rbox([Sf, Tf, H], (s0 - 0.060, 0.0, belt_h - 0.160), (0.105, 0.700, 0.054), 0.025)
+        lower = rbox([Sf, Tf, H], (s0 - 0.085, 0.0, belt_h - 0.285), (0.095, 0.690, 0.102), 0.034)
         body = smin(smin(upper, mid, 0.022), lower, 0.025)
-        vent_groove = rbox([Sf, T, H], (s0 + 0.032, -0.44, belt_h - 0.160), (0.026, 0.285, 0.026), 0.008)
+        vent_groove = rbox([Sf, Tf, H], (s0 + 0.032, -0.42, belt_h - 0.160), (0.024, 0.265, 0.025), 0.008)
         body = smax(body, -vent_groove, 0.008)
-        glove_cut = rbox([Sf, T, H], (s0 - 0.005, -0.39, belt_h - 0.215), (0.012, 0.24, 0.005), 0.002)
+        glove_cut = rbox([Sf, Tf, H], (s0 - 0.005, -0.38, belt_h - 0.215), (0.012, 0.23, 0.005), 0.002)
         return smax(body, -glove_cut, 0.004)
 
-    me, n = blob(dash_fn, (s0 - 0.34, -inner_t - 0.03, belt_h - 0.42), (s0 + 0.10, inner_t + 0.03, belt_h + 0.02), 0.0075, 16500)
+    me, n = blob(dash_fn, (s0 - 0.20, -0.73, belt_h - 0.42), (s0 + 0.10, 0.73, belt_h + 0.01), 0.0075, 16500)
     k.add_object("i5_dashboard", finish_uv_blob(me, n, ["mat_leather_charcoal"]), root)
 
     # Passenger horizontal ribbed slats + chrome slider + glovebox latch
@@ -530,50 +533,47 @@ def build_ioniq5_geometry():
     # ==========================================================================
     ov = k.add_empty("overhead_cutaway_hide", (0, 0, 0), root)
 
-    # Sculpted creamy off-white headliner surround with ONE GIANT ROUNDED-RECTANGLE VISION ROOF OPENING!
+    # Sculpted creamy off-white headliner surround sitting strictly INSIDE the roof cavity (zero roof/windshield poke-through!)
     def headliner_fn(g):
         S, T, H = g
-        # Gently crowned ceiling slab sitting cleanly beneath body's roof shell
-        crown = 0.032 * (T / 0.62) ** 2 + 0.025 * np.maximum(0.0, (-0.30 - S) / 0.45) ** 2
-        slab = rbox([S, T, H + crown], (0.28, 0.0, roof_h - 0.024), (0.86, 0.64, 0.022), 0.015)
+        crown = 0.022 * (T / 0.54) ** 2
+        slab = rbox([S, T, H + crown], (0.44, 0.0, roof_h - 0.060), (0.64, 0.53, 0.016), 0.012)
         # MASSIVE single-pane rounded-rectangle Vision Roof glass cutout (no center crossbar!)
-        cut = rbox(g, (0.34, 0.0, roof_h - 0.025), (0.56, 0.44, 0.08), 0.11)
-        return smax(slab, -cut, 0.018)
+        cut = rbox(g, (0.46, 0.0, roof_h - 0.060), (0.45, 0.38, 0.08), 0.09)
+        return smax(slab, -cut, 0.014)
 
-    me, n = blob(headliner_fn, (-0.62, -0.68, roof_h - 0.12), (1.18, 0.68, roof_h + 0.02), 0.0095, 7600)
+    me, n = blob(headliner_fn, (-0.22, -0.56, roof_h - 0.13), (1.10, 0.56, roof_h - 0.02), 0.0095, 7200)
     k.add_object("i5_vision_headliner", finish_uv_blob(me, n, ["mat_headliner_cream"]), ov)
 
     # Huge single-pane tinted Vision Roof sky-view glass panel recessed cleanly inside the headliner opening!
-    k.add_object("i5_vision_roof_glass", uv_quad_sth("i5_vision_roof_glass", (0.34, 0.0, roof_h - 0.012), 0.90, 1.14, 0.0, "ui_vision_roof", facing="-h"), ov)
+    k.add_object("i5_vision_roof_glass", uv_quad_sth("i5_vision_roof_glass", (0.46, 0.0, roof_h - 0.048), 0.78, 0.92, 0.0, "ui_vision_roof", facing="-h"), ov)
 
-    # Detailed creamy off-white Bluelink SOS & LED map lamp console (Photo 3!)
-    mir_s, mir_h = -0.505 - 0.12, roof_h - 0.135
+    # Detailed creamy off-white Bluelink SOS & LED map lamp console — strictly INSIDE cabin behind windshield slope!
+    mir_s, mir_h = -0.32, roof_h - 0.175
 
     def sos_pod_fn(g):
-        return rbox(g, (-0.34, 0.0, roof_h - 0.044), (0.125, 0.095, 0.020), 0.016)
+        return rbox(g, (-0.18, 0.0, roof_h - 0.072), (0.105, 0.088, 0.016), 0.012)
 
-    me, n = blob(sos_pod_fn, (-0.49, -0.12, roof_h - 0.09), (-0.19, 0.12, roof_h), 0.006, 1500)
+    me, n = blob(sos_pod_fn, (-0.30, -0.10, roof_h - 0.11), (-0.06, 0.10, roof_h - 0.04), 0.006, 1500)
     k.add_object("i5_sos_console", finish_uv_blob(me, n, ["mat_headliner_cream"]), ov)
-    k.add_object("i5_sos_red_btn", C.box((-0.34, 0.0, roof_h - 0.064), (0.016, 0.010, 0.004), "mat_hazard_red", 0.002), ov)
+    k.add_object("i5_sos_red_btn", C.box((-0.18, 0.0, roof_h - 0.089), (0.015, 0.010, 0.004), "mat_hazard_red", 0.002), ov)
     for sg in (-1, 1):
-        k.add_object(f"i5_map_lens_{sg}", C.box((-0.34, sg * 0.052, roof_h - 0.063), (0.036, 0.020, 0.003), "mat_bezel_white", 0.002), ov)
-        # Folded creamy off-white sun visors (Photo 3!)
-        k.add_object(f"i5_visor_{sg}", C.box((-0.44, sg * 0.34, roof_h - 0.046), (0.075, 0.175, 0.009), "mat_headliner_cream", 0.007), ov)
-        # 4x Sculpted creamy off-white roof assist grab handles (Front & Rear, Photo 3 & 6!)
-        for gs_tag, gs in (("f", -0.05), ("r", 0.68)):
+        k.add_object(f"i5_map_lens_{sg}", C.box((-0.18, sg * 0.048, roof_h - 0.088), (0.032, 0.018, 0.003), "mat_bezel_white", 0.002), ov)
+        # Folded creamy off-white sun visors strictly inside roof cavity (ZERO glass/roof poke-through!)
+        k.add_object(f"i5_visor_{sg}", C.box((-0.22, sg * 0.25, roof_h - 0.082), (0.058, 0.145, 0.007), "mat_headliner_cream", 0.005), ov)
+        # 4x Sculpted creamy off-white roof assist grab handles strictly inside headliner width (|t| <= 0.50!)
+        for gs_tag, gs in (("f", 0.02), ("r", 0.68)):
             gh_pts = [
-                (gs - 0.085, sg * 0.56, roof_h - 0.042),
-                (gs - 0.070, sg * 0.54, roof_h - 0.078),
-                (gs + 0.070, sg * 0.54, roof_h - 0.078),
-                (gs + 0.085, sg * 0.56, roof_h - 0.042),
+                (gs - 0.080, sg * 0.49, roof_h - 0.068),
+                (gs - 0.065, sg * 0.47, roof_h - 0.102),
+                (gs + 0.065, sg * 0.47, roof_h - 0.102),
+                (gs + 0.080, sg * 0.49, roof_h - 0.068),
             ]
-            k.add_object(f"i5_grab_{gs_tag}_{sg}", tube_along_polyline(f"i5_grab_{gs_tag}_{sg}", gh_pts, 0.0085, "mat_headliner_cream", 10), ov)
+            k.add_object(f"i5_grab_{gs_tag}_{sg}", tube_along_polyline(f"i5_grab_{gs_tag}_{sg}", gh_pts, 0.008, "mat_headliner_cream", 10), ov)
 
-        # Off-white B-pillar trim + silver seat-belt D-ring anchor + dark gray seat-belt strap (Photo 2, 3, 6!)
-        bp_h = (roof_h - 0.05) - (belt_h - 0.36)
-        k.add_object(f"i5_b_pillar_{sg}", C.box((0.22, sg * (inner_t - 0.036), (belt_h - 0.36) + bp_h * 0.5), (0.048, 0.024, bp_h * 0.5), "mat_a_pillar_light", 0.010), ov)
-        k.add_object(f"i5_belt_anchor_{sg}", C.box((0.22, sg * (inner_t - 0.064), belt_h + 0.14), (0.024, 0.008, 0.034), "mat_satin_alu", 0.003), ov)
-        k.add_object(f"i5_belt_strap_{sg}", C.box((0.21, sg * (inner_t - 0.070), belt_h - 0.14), (0.024, 0.003, 0.28), "mat_belt_strap", 0.001), ov)
+        # Inward-tapered B-pillar belt anchor & webbing strictly inside the cabin tumblehome (ZERO exterior poke-through!)
+        k.add_object(f"i5_belt_anchor_{sg}", C.box((0.22, sg * 0.61, belt_h + 0.10), (0.024, 0.008, 0.032), "mat_satin_alu", 0.003), ov)
+        k.add_object(f"i5_belt_strap_{sg}", C.box((0.21, sg * 0.62, belt_h - 0.14), (0.024, 0.003, 0.24), "mat_belt_strap", 0.001), ov)
 
     # Frameless auto-dimming rearview mirror via OpenVDB
     def mirror_fn(g):

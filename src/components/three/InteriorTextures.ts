@@ -35,6 +35,8 @@ function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCo
 
 function toColorTexture(canvas: HTMLCanvasElement, repeat?: [number, number]): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(canvas);
+  // CRITICAL: glTF 2.0 UV origin (0,0) is top-left, so Three.js glTF meshes require flipY = false!
+  tex.flipY = false;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
   if (repeat) {
@@ -61,21 +63,21 @@ function buildDualScreenCanvas(modelId: InteriorModelKey): HTMLCanvasElement {
   const [canvas, ctx] = makeCanvas(2048, 512);
 
   if (modelId === "ioniq5") {
-    // EXACT WHITE-THEME HYUNDAI IONIQ 5 DUAL 12.3" DISPLAY (matching real IONIQ 5 OS!)
+    // EXACT WHITE-THEME HYUNDAI IONIQ 5 DUAL 12.3" DISPLAY (balanced luminance so it NEVER blows out to pure white!)
     const bgGrad = ctx.createLinearGradient(0, 0, 2048, 512);
-    bgGrad.addColorStop(0, "#ECEFF2");
-    bgGrad.addColorStop(0.5, "#F6F8FA");
-    bgGrad.addColorStop(1, "#EAEEF2");
+    bgGrad.addColorStop(0, "#CFD7E0");
+    bgGrad.addColorStop(0.5, "#DEE4EC");
+    bgGrad.addColorStop(1, "#CDD5DF");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, 2048, 512);
 
     // Subtle matte center bezel divider between left AVNT and right Driver Cluster
-    ctx.fillStyle = "#D4D8DC";
+    ctx.fillStyle = "#B4BDC8";
     ctx.fillRect(1012, 0, 24, 512);
 
     // Subtle organic contour wave curves on left AVNT screen
-    ctx.strokeStyle = "rgba(180, 190, 202, 0.45)";
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(115, 132, 152, 0.45)";
+    ctx.lineWidth = 2.5;
     for (let i = 0; i < 6; i++) {
       ctx.beginPath();
       ctx.moveTo(24, 240 + i * 32);

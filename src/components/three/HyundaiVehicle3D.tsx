@@ -260,11 +260,11 @@ function GroundShadow({ length, width }: { length: number; width: number }) {
 function DetailedInterior3D({
   url,
   modelId,
-  isCutaway,
+  inPov,
 }: {
   url: string;
   modelId: InteriorModelKey;
-  isCutaway: boolean;
+  inPov: boolean;
 }) {
   const { scene: source } = useGLTF(url, false, false);
   const textures = useMemo(() => createInteriorTextureBundle(modelId), [modelId]);
@@ -292,56 +292,57 @@ function DetailedInterior3D({
         });
 
         if (name === "ui_dual_screen") {
-          mat.color.set("#FFFFFF");
-          mat.map = textures.dualScreen;
+          // Dark glass substrate + calibrated self-lit emissive UI so external lights NEVER wash out the white IONIQ 5 display!
+          mat.color.set("#0C0E12");
+          mat.map = null;
           mat.emissive.set("#FFFFFF");
           mat.emissiveMap = textures.dualScreen;
-          mat.emissiveIntensity = modelId === "ioniq5" ? 0.84 : 0.98;
+          mat.emissiveIntensity = modelId === "ioniq5" ? 0.72 : 0.96;
           mat.roughness = 0.08;
           mat.metalness = 0.04;
           mat.clearcoat = 1.0;
           mat.clearcoatRoughness = 0.03;
           mat.ior = 1.52;
         } else if (name === "ui_climate_panel") {
-          mat.color.set("#FFFFFF");
-          mat.map = textures.climatePanel;
+          mat.color.set("#0A0C10");
+          mat.map = null;
           mat.emissive.set("#FFFFFF");
           mat.emissiveMap = textures.climatePanel;
-          mat.emissiveIntensity = 0.66;
+          mat.emissiveIntensity = 0.78;
           mat.roughness = 0.12;
           mat.metalness = 0.08;
           mat.clearcoat = 1.0;
           mat.clearcoatRoughness = 0.04;
         } else if (name === "ui_sw_left" || name === "ui_sw_right") {
           const podMap = name === "ui_sw_left" ? textures.swLeft : textures.swRight;
-          mat.color.set("#FFFFFF");
-          mat.map = podMap;
+          mat.color.set("#0A0C10");
+          mat.map = null;
           mat.emissive.set("#FFFFFF");
           mat.emissiveMap = podMap;
-          mat.emissiveIntensity = 0.34;
+          mat.emissiveIntensity = 0.65;
           mat.roughness = 0.2;
           mat.clearcoat = 0.65;
           mat.clearcoatRoughness = 0.12;
         } else if (name === "ui_qi_usb_panel") {
-          mat.color.set("#FFFFFF");
+          mat.color.set("#111318");
           mat.map = textures.qiUsbPanel;
           mat.emissive.set("#FFFFFF");
           mat.emissiveMap = textures.qiUsbPanel;
-          mat.emissiveIntensity = 0.46;
+          mat.emissiveIntensity = 0.42;
           mat.roughness = 0.3;
         } else if (name === "ui_v2l_outlet") {
-          mat.color.set("#FFFFFF");
+          mat.color.set("#111318");
           mat.map = textures.v2lOutlet;
           mat.emissive.set("#FFFFFF");
           mat.emissiveMap = textures.v2lOutlet;
-          mat.emissiveIntensity = 0.24;
+          mat.emissiveIntensity = 0.32;
           mat.roughness = 0.36;
         } else if (name === "ui_vision_roof") {
-          mat.color.set("#FFFFFF");
-          mat.map = textures.visionRoofSky;
+          mat.color.set("#0E1824");
+          mat.map = null;
           mat.emissive.set("#FFFFFF");
           mat.emissiveMap = textures.visionRoofSky;
-          mat.emissiveIntensity = 0.94;
+          mat.emissiveIntensity = 0.82;
           mat.roughness = 0.04;
           mat.metalness = 0.06;
           mat.clearcoat = 1.0;
@@ -453,9 +454,10 @@ function DetailedInterior3D({
   useEffect(() => {
     const overhead = scene.getObjectByName("overhead_cutaway_hide");
     if (overhead) {
-      overhead.visible = !isCutaway;
+      // Show overhead headliner/visors/Vision Roof strictly inside POV so exterior car roof & windshield stay 100% pure!
+      overhead.visible = inPov;
     }
-  }, [scene, isCutaway]);
+  }, [scene, inPov]);
 
   return <primitive object={scene} />;
 }
@@ -502,11 +504,15 @@ export function HyundaiVehicle3D({
   useEffect(() => {
     for (const { mesh, name, material, opacity } of rig.shell) {
       const ghost = isCutaway && !CUTAWAY_SOLID.has(name);
-      mesh.visible = !(isCutaway && CUTAWAY_HIDDEN.has(name));
+      // In IONIQ 5 POV, hide the coarse car-shell `liner` so our OpenVDB sculpted Vision Roof headliner has zero z-fighting!
+      const hideCoarseLinerInPov = inPov && interiorModelKey === "ioniq5" && name === "liner";
+      mesh.visible = !(isCutaway && CUTAWAY_HIDDEN.has(name)) && !hideCoarseLinerInPov;
       mesh.castShadow = !isCutaway && name !== "glass";
+      // Make shell pillars & roof frames DoubleSide during POV so single-sided car GLB walls never backface-cull into sawtooth gaps!
+      material.side = inPov && name !== "glass" ? THREE.DoubleSide : THREE.FrontSide;
       if (inPov && name === "glass") {
         // Keep windshield & side windows crystal clear from inside Driver/Passenger POV
-        material.opacity = 0.14;
+        material.opacity = 0.1;
       } else {
         material.opacity = ghost ? (GHOST_OPACITY_BY_NAME[name] ?? GHOST_OPACITY) : opacity;
       }
@@ -514,7 +520,7 @@ export function HyundaiVehicle3D({
       material.depthWrite = !material.transparent;
       material.needsUpdate = true;
     }
-  }, [rig, isCutaway, inPov]);
+  }, [rig, isCutaway, inPov, interiorModelKey]);
 
   const folded = {
     row2: seatConfig === "row2-3-folded",
@@ -558,7 +564,7 @@ export function HyundaiVehicle3D({
         <DetailedInterior3D
           url={profile.interiorModelUrl}
           modelId={interiorModelKey}
-          isCutaway={isCutaway}
+          inPov={inPov}
         />
       )}
 

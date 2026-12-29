@@ -540,7 +540,7 @@ export function VehicleStageCanvas({
 
         {effectiveUltraFx && <SoftShadows size={22} samples={12} focus={0.45} />}
 
-        {!isShowroom && (
+        {(!isShowroom || inPov) && (
           <Sky
             distance={450000}
             sunPosition={sunPosition}
@@ -703,7 +703,7 @@ export function VehicleStageCanvas({
         />
         <InteriorPlanarMirror
           visible={effectiveUltraFx && inPov && vehicle.id === "ioniq5"}
-          mirrorPos={[0, 1.395, -0.611]}
+          mirrorPos={[0, 1.355, -0.308]}
         />
 
         {vehicle.cabin3D && (

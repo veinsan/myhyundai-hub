@@ -280,6 +280,8 @@ export function FamilyOccupants3D({
     <group>
       {occupants.map((occ) => {
         if (occ.row === 3 && !hasRow3) return null;
+        // Completely hide the occupant seated in the active first-person POV seat so no hands/torso block the view!
+        if (hiddenHeadSlot === occ.seatSlot) return null;
         const pos = resolveSeatWorldPosition(occ.seatSlot, anchors);
         if (!pos) return null;
         return (
@@ -290,7 +292,7 @@ export function FamilyOccupants3D({
             position={pos}
             isDriver={occ.seatSlot === "row1-driver"}
             displayStyle={displayStyle}
-            hideHead={hiddenHeadSlot === occ.seatSlot}
+            hideHead={false}
             reducedMotion={reducedMotion}
           />
         );
